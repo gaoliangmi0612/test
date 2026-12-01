@@ -33,11 +33,61 @@ var _hmt = _hmt || [];
       --r-wash-2: rgba(26, 26, 26, 0.015);
       --font-song: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* ===== 苹果 G2 连续曲率设计规范 ===== */
+      --radius-sm: 10px;
+      --radius-md: 15px;
+      --radius-lg: 20px;
+      --radius-xl: 26px;
+      --radius-pill: 9999px;
+      --sq-stroke: transparent;
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 苹果 G2 连续曲率 SVG 描边层 */
+    .sq-ready {
+      position: relative;
+      border-color: transparent !important;
+    }
+
+    .sq-ring {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+    }
+
+    .sq-ring path {
+      fill: none;
+      stroke: var(--sq-stroke, transparent);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+      transition: stroke 0.24s ease;
+    }
+
+    .sq-ring-outer {
+      position: absolute;
+      inset: -5px;
+      width: calc(100% + 10px);
+      height: calc(100% + 10px);
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+      transition: transform 0.32s var(--ease-out);
+    }
+
+    .sq-ring-outer path {
+      fill: none;
+      stroke: var(--sq-outer-stroke, rgba(26, 26, 26, 0.16));
+      stroke-width: 1;
+      transition: stroke 0.32s ease;
     }
 
     html {
@@ -252,25 +302,20 @@ var _hmt = _hmt || [];
       }
     }
 
-    /* 带外偏移细线框的极简“测试”主按钮 */
+    /* 带同心外偏移细线框的极简“测试”主按钮 */
     .hero-btn-shell {
       position: relative;
       display: inline-block;
+      --sq-outer-stroke: rgba(26, 26, 26, 0.16);
       animation: heroBtnFade 0.9s var(--ease-out) 0.26s both;
     }
 
-    .hero-btn-shell::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border: 1px solid rgba(26, 26, 26, 0.16);
-      pointer-events: none;
-      transition: inset 0.32s var(--ease-out), border-color 0.32s ease;
+    .hero-btn-shell:hover {
+      --sq-outer-stroke: rgba(26, 26, 26, 0.36);
     }
 
-    .hero-btn-shell:hover::after {
-      inset: -6px;
-      border-color: rgba(26, 26, 26, 0.36);
+    .hero-btn-shell:hover .sq-ring-outer {
+      transform: scale(1.028);
     }
 
     @keyframes heroBtnFade {
@@ -294,6 +339,8 @@ var _hmt = _hmt || [];
       height: 50px;
       padding: 0 42px;
       border: 1px solid var(--ink);
+      border-radius: var(--radius-md);
+      --sq-stroke: var(--ink);
       background-color: #FFFFFF;
       color: var(--ink);
       font-size: 16px;
@@ -306,6 +353,7 @@ var _hmt = _hmt || [];
     .hero-start-btn .btn-ink-fill {
       position: absolute;
       inset: 0;
+      border-radius: inherit;
       background-color: var(--ink);
       transform: scaleY(0);
       transform-origin: bottom;
@@ -452,6 +500,8 @@ var _hmt = _hmt || [];
       min-height: 56px;
       padding: 12px 14px;
       border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      --sq-stroke: var(--line);
       background-color: #FFFFFF;
       text-align: left;
       transition: border-color 0.24s ease, background-color 0.24s ease, transform 0.18s var(--ease-out);
@@ -459,6 +509,7 @@ var _hmt = _hmt || [];
 
     .dim-chip:hover {
       border-color: var(--ink-2);
+      --sq-stroke: var(--ink-2);
       background-color: var(--bg-soft);
     }
 
@@ -533,6 +584,8 @@ var _hmt = _hmt || [];
       min-height: 48px;
       padding: 0 34px;
       border: 1px solid var(--ink);
+      border-radius: var(--radius-md);
+      --sq-stroke: var(--ink);
       background-color: var(--ink);
       color: #FFFFFF;
       font-size: 15px;
@@ -543,6 +596,7 @@ var _hmt = _hmt || [];
 
     .btn-primary:hover:not(:disabled) {
       background-color: #000000;
+      --sq-stroke: #000000;
     }
 
     .btn-primary:disabled {
@@ -558,6 +612,8 @@ var _hmt = _hmt || [];
       min-height: 44px;
       padding: 0 22px;
       border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      --sq-stroke: var(--line-strong);
       background-color: #FFFFFF;
       color: var(--ink);
       font-size: 13.5px;
@@ -566,6 +622,7 @@ var _hmt = _hmt || [];
 
     .btn-outline:hover:not(:disabled) {
       border-color: var(--ink);
+      --sq-stroke: var(--ink);
       background-color: var(--bg-soft);
     }
 
@@ -580,6 +637,7 @@ var _hmt = _hmt || [];
       justify-content: center;
       min-height: 40px;
       padding: 0 12px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
       letter-spacing: 0.1em;
       color: var(--ink-3);
@@ -626,7 +684,7 @@ var _hmt = _hmt || [];
       min-height: 34px;
       padding: 0 18px;
       border: 1px solid var(--line-strong);
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background-color: #FFFFFF;
       color: var(--ink-3);
       font-size: 12.5px;
@@ -678,6 +736,8 @@ var _hmt = _hmt || [];
 
     .reward-box {
       border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      --sq-stroke: var(--line);
       background-color: var(--bg-card);
       padding: 22px 18px 20px;
       text-align: center;
@@ -719,6 +779,8 @@ var _hmt = _hmt || [];
       max-width: 168px;
       aspect-ratio: 1 / 1;
       border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      --sq-stroke: var(--line);
       background-color: #FFFFFF;
       padding: 6px;
       display: flex;
@@ -863,6 +925,8 @@ var _hmt = _hmt || [];
       min-height: 60px;
       padding: 16px 18px;
       border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      --sq-stroke: var(--line);
       background-color: #FFFFFF;
       text-align: left;
       font-size: 15px;
@@ -872,13 +936,15 @@ var _hmt = _hmt || [];
 
     .opt-btn:hover {
       border-color: var(--ink-3);
+      --sq-stroke: var(--ink-3);
       background-color: var(--bg-soft);
     }
 
     .opt-btn.selected {
       border-color: var(--ink);
+      --sq-stroke: var(--ink);
       background-color: #FAFAFA;
-      box-shadow: inset 3px 0 0 var(--ink);
+      box-shadow: inset 4px 0 0 var(--ink);
     }
 
     .opt-letter {
@@ -1088,11 +1154,14 @@ var _hmt = _hmt || [];
     .top-card {
       padding: 18px 18px 17px;
       border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      --sq-stroke: var(--line);
       background-color: #FFFFFF;
     }
 
     .top-card:first-child {
       border-top: 2px solid var(--r-theme);
+      box-shadow: inset 0 2.5px 0 var(--r-theme);
     }
 
     .top-card-head {
@@ -1133,7 +1202,8 @@ var _hmt = _hmt || [];
 
     .bar-row {
       border-bottom: 1px solid var(--line);
-      padding: 13px 0;
+      padding: 13px 8px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
       transition: background-color 0.2s ease;
     }
@@ -1227,7 +1297,10 @@ var _hmt = _hmt || [];
     .combo-card {
       padding: 20px 18px;
       border: 1px solid var(--line);
-      border-left: 2px solid var(--r-theme);
+      border-left: 3px solid var(--r-theme);
+      border-radius: var(--radius-lg);
+      --sq-stroke: var(--line);
+      box-shadow: inset 3px 0 0 var(--r-theme);
       background-color: var(--bg-card);
     }
 
@@ -1260,6 +1333,8 @@ var _hmt = _hmt || [];
     .pair-card {
       padding: 18px 16px;
       border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      --sq-stroke: var(--line);
       background-color: #FFFFFF;
     }
 
@@ -1383,8 +1458,9 @@ var _hmt = _hmt || [];
       align-items: center;
       gap: 12px;
       width: 100%;
-      padding: 16px 8px;
+      padding: 16px 12px;
       border-bottom: 1px solid var(--line);
+      border-radius: var(--radius-md);
       text-align: left;
       transition: background-color 0.2s ease;
     }
@@ -1482,6 +1558,8 @@ var _hmt = _hmt || [];
       overflow-y: auto;
       background-color: #FFFFFF;
       border: 1px solid var(--line-strong);
+      border-radius: var(--radius-xl);
+      --sq-stroke: var(--line-strong);
       padding: 28px 24px 26px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.09);
       animation: modalLift 0.3s var(--ease-out);
@@ -1592,8 +1670,11 @@ var _hmt = _hmt || [];
     .poster-preview-img {
       display: block;
       width: 100%;
+      max-height: 54vh;
       height: auto;
+      object-fit: contain;
       border: 1px solid var(--line);
+      border-radius: var(--radius-md);
       margin-bottom: 16px;
     }
 
@@ -1604,6 +1685,8 @@ var _hmt = _hmt || [];
       padding: 42px 28px 34px;
       text-align: center;
       border: 1px solid rgba(26, 26, 26, 0.14);
+      border-radius: var(--radius-xl);
+      --sq-stroke: rgba(26, 26, 26, 0.14);
       background-color: #FFFFFF;
       background-image: radial-gradient(
         circle at 50% 24%,
@@ -1726,6 +1809,7 @@ var _hmt = _hmt || [];
       font-size: 13px;
       letter-spacing: 0.08em;
       padding: 10px 20px;
+      border-radius: var(--radius-pill);
       opacity: 0;
       pointer-events: none;
       max-width: 86vw;
@@ -1810,7 +1894,7 @@ var _hmt = _hmt || [];
                     </figure>
                     <figure class="reward-item">
                       <div class="reward-img-box">
-                        <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='./20776.jpg';}" />
+                        <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" />
                       </div>
                       <figcaption class="reward-label">微信赞赏</figcaption>
                     </figure>
@@ -1849,7 +1933,7 @@ var _hmt = _hmt || [];
 
       <div class="quiz-foot">
         <button id="prevBtn" type="button" class="btn-text interactive">← 上一题</button>
-        <button id="nextBtn" type="button" class="btn-primary interactive" disabled>下一题</button>
+        <button id="nextBtn" type="button" class="btn-primary interactive" disabled><span id="nextBtnText">下一题</span></button>
       </div>
     </div>
   </section>
@@ -1945,7 +2029,7 @@ var _hmt = _hmt || [];
                   </figure>
                   <figure class="reward-item">
                     <div class="reward-img-box">
-                      <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" onerror="if(!this.dataset.triedJpg){this.dataset.triedJpg='1';this.src='./20776.jpg';}" />
+                      <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" />
                     </div>
                     <figcaption class="reward-label">微信赞赏</figcaption>
                   </figure>
@@ -2415,6 +2499,7 @@ var _hmt = _hmt || [];
       ========================================================= */
       const HKEY = 'weiren_test_history_v2';
       let memHistory = [];
+      let refreshSquircles = function () {};
 
       const state = {
         idx: 0,
@@ -2486,7 +2571,7 @@ var _hmt = _hmt || [];
         } catch (e) {}
       }
 
-      /* 离线二维码 SVG 占位（当本地未放置图片文件时优雅显示） */
+      /* 离线二维码 SVG 占位（先自动兼容 .png/.jpg，都不存在再显示占位框） */
       function buildQrFallbackSvg(label, filename) {
         const svg =
           '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' +
@@ -2501,6 +2586,11 @@ var _hmt = _hmt || [];
       function setupQrFallbacks() {
         document.querySelectorAll('.reward-img').forEach((img) => {
           img.addEventListener('error', function onErr() {
+            if (img.dataset.fallback === 'wechat' && !img.dataset.triedJpg) {
+              img.dataset.triedJpg = '1';
+              img.src = './20776.jpg';
+              return;
+            }
             if (img.dataset.fallbackApplied) return;
             img.dataset.fallbackApplied = '1';
             const isAlipay = img.dataset.fallback === 'alipay';
@@ -2548,6 +2638,7 @@ var _hmt = _hmt || [];
         if (target) target.classList.add('on');
         document.body.classList.toggle('on-result', id === 'screen-result');
         window.scrollTo({ top: 0, behavior: 'instant' });
+        refreshSquircles(target || document.body);
       }
 
       function setModalOpen(sel, open) {
@@ -2556,6 +2647,7 @@ var _hmt = _hmt || [];
         modal.classList.toggle('on', open);
         const anyOpen = !!document.querySelector('.modal-backdrop.on');
         document.body.style.overflow = anyOpen ? 'hidden' : '';
+        if (open) refreshSquircles(modal);
       }
 
       function openDimModal(key) {
@@ -2592,7 +2684,9 @@ var _hmt = _hmt || [];
         btn.setAttribute('aria-expanded', String(isOpen));
         panel.setAttribute('aria-hidden', String(!isOpen));
         if (isOpen) {
+          refreshSquircles(panel);
           setTimeout(() => {
+            refreshSquircles(panel);
             try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
           }, 180);
         }
@@ -2707,7 +2801,11 @@ var _hmt = _hmt || [];
         updateQuizProgress();
         $('#prevBtn').disabled = state.idx === 0;
         $('#nextBtn').disabled = sel === null;
-        $('#nextBtn').textContent = state.idx === QS.length - 1 ? '查看报告' : '下一题';
+        const nextText = $('#nextBtnText');
+        if (nextText) {
+          nextText.textContent = state.idx === QS.length - 1 ? '查看报告' : '下一题';
+        }
+        refreshSquircles($('#screen-quiz'));
       }
 
       function updateQuizProgress() {
@@ -2947,6 +3045,8 @@ var _hmt = _hmt || [];
             '<p>' + getBandText(item.s) + '</p>' +
           '</div>'
         )).join('');
+
+        refreshSquircles($('#screen-result'));
       }
 
       /* =========================================================
@@ -3041,16 +3141,55 @@ var _hmt = _hmt || [];
       }
 
       function drawRoundedRect(ctx, x, y, w, h, r) {
+        const maxR = Math.min(w, h) / 2;
+        const cr = Math.min(Math.max(0, r), maxR);
+        const smoothing = 0.6;
+        const p = Math.min(cr * (1 + smoothing), maxR);
+        const sEff = cr > 0 ? Math.max(0, p / cr - 1) : 0;
+
         ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.lineTo(x + w - r, y);
-        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-        ctx.lineTo(x + w, y + h - r);
-        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-        ctx.lineTo(x + r, y + h);
-        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-        ctx.lineTo(x, y + r);
-        ctx.quadraticCurveTo(x, y, x + r, y);
+        if (sEff <= 0.01) {
+          ctx.moveTo(x + cr, y);
+          ctx.arcTo(x + w, y, x + w, y + h, cr);
+          ctx.arcTo(x + w, y + h, x, y + h, cr);
+          ctx.arcTo(x, y + h, x, y, cr);
+          ctx.arcTo(x, y, x + w, y, cr);
+          ctx.closePath();
+          return;
+        }
+
+        const theta = (Math.PI / 4) * sEff;
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+        const b = cr * Math.tan(theta / 2);
+        const a = (3 * b * b) / (2 * cr * sinT);
+        const dx1 = cr * (1 - sinT);
+        const dy1 = cr * (1 - cosT);
+        const q = cr - b;
+        const c1 = q + a;
+        const x1 = x + w;
+        const y1 = y + h;
+
+        ctx.moveTo(x + p, y);
+        ctx.lineTo(x1 - p, y);
+        ctx.bezierCurveTo(x1 - c1, y, x1 - q, y, x1 - dx1, y + dy1);
+        ctx.arc(x1 - cr, y + cr, cr, -Math.PI / 2 + theta, -theta, false);
+        ctx.bezierCurveTo(x1, y + q, x1, y + c1, x1, y + p);
+
+        ctx.lineTo(x1, y1 - p);
+        ctx.bezierCurveTo(x1, y1 - c1, x1, y1 - q, x1 - dy1, y1 - dx1);
+        ctx.arc(x1 - cr, y1 - cr, cr, theta, Math.PI / 2 - theta, false);
+        ctx.bezierCurveTo(x1 - q, y1, x1 - c1, y1, x1 - p, y1);
+
+        ctx.lineTo(x + p, y1);
+        ctx.bezierCurveTo(x + c1, y1, x + q, y1, x + dx1, y1 - dy1);
+        ctx.arc(x + cr, y1 - cr, cr, Math.PI / 2 + theta, Math.PI - theta, false);
+        ctx.bezierCurveTo(x, y1 - q, x, y1 - c1, x, y1 - p);
+
+        ctx.lineTo(x, y + p);
+        ctx.bezierCurveTo(x, y + c1, x, y + q, x + dy1, y + dx1);
+        ctx.arc(x + cr, y + cr, cr, Math.PI + theta, 1.5 * Math.PI - theta, false);
+        ctx.bezierCurveTo(x + q, y, x + c1, y, x + p, y);
         ctx.closePath();
       }
 
@@ -3370,10 +3509,237 @@ var _hmt = _hmt || [];
         });
 
         document.addEventListener('keydown', (e) => {
-          if (e.key !== 'Escape') return;
-          ['#speedBadgeModal', '#posterModal', '#confirmModal', '#dimModal'].forEach((sel) => {
-            const el = $(sel);
-            if (el && el.classList.contains('on')) setModalOpen(sel, false);
+          if (e.key === 'Escape') {
+            ['#speedBadgeModal', '#posterModal', '#confirmModal', '#dimModal'].forEach((sel) => {
+              const el = $(sel);
+              if (el && el.classList.contains('on')) setModalOpen(sel, false);
+            });
+          }
+        });
+      }
+
+      /* =========================================================
+         十一、苹果 G2 连续曲率圆角渲染引擎（独立无侵入模块）
+         数学模型：直线(κ=0) -> 三次贝塞尔平滑过渡 -> 圆弧(κ=1/r)
+      ========================================================= */
+      function buildAppleSquirclePath(w, h, r, smoothing, inset) {
+        const pad = inset || 0;
+        const iw = w - pad * 2;
+        const ih = h - pad * 2;
+        if (iw <= 2 || ih <= 2) return '';
+
+        const x0 = pad;
+        const y0 = pad;
+        const x1 = w - pad;
+        const y1 = h - pad;
+        const maxR = Math.min(iw, ih) / 2;
+        const cr = Math.min(Math.max(0, r - pad), maxR);
+        const p = Math.min(cr * (1 + smoothing), maxR);
+        const sEff = cr > 0 ? Math.max(0, p / cr - 1) : 0;
+        const f = (n) => n.toFixed(2);
+
+        if (sEff <= 0.01) {
+          return (
+            'M ' + f(x0 + cr) + ' ' + f(y0) +
+            ' L ' + f(x1 - cr) + ' ' + f(y0) +
+            ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x1) + ' ' + f(y0 + cr) +
+            ' L ' + f(x1) + ' ' + f(y1 - cr) +
+            ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x1 - cr) + ' ' + f(y1) +
+            ' L ' + f(x0 + cr) + ' ' + f(y1) +
+            ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x0) + ' ' + f(y1 - cr) +
+            ' L ' + f(x0) + ' ' + f(y0 + cr) +
+            ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x0 + cr) + ' ' + f(y0) +
+            ' Z'
+          );
+        }
+
+        const theta = (Math.PI / 4) * sEff;
+        const sinT = Math.sin(theta);
+        const cosT = Math.cos(theta);
+        const b = cr * Math.tan(theta / 2);
+        const a = (3 * b * b) / (2 * cr * sinT);
+        const dx1 = cr * (1 - sinT);
+        const dy1 = cr * (1 - cosT);
+        const q = cr - b;
+        const c1 = q + a;
+
+        return (
+          'M ' + f(x0 + p) + ' ' + f(y0) +
+          ' L ' + f(x1 - p) + ' ' + f(y0) +
+          ' C ' + f(x1 - c1) + ' ' + f(y0) + ' ' + f(x1 - q) + ' ' + f(y0) + ' ' + f(x1 - dx1) + ' ' + f(y0 + dy1) +
+          ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x1 - dy1) + ' ' + f(y0 + dx1) +
+          ' C ' + f(x1) + ' ' + f(y0 + q) + ' ' + f(x1) + ' ' + f(y0 + c1) + ' ' + f(x1) + ' ' + f(y0 + p) +
+
+          ' L ' + f(x1) + ' ' + f(y1 - p) +
+          ' C ' + f(x1) + ' ' + f(y1 - c1) + ' ' + f(x1) + ' ' + f(y1 - q) + ' ' + f(x1 - dy1) + ' ' + f(y1 - dx1) +
+          ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x1 - dx1) + ' ' + f(y1 - dy1) +
+          ' C ' + f(x1 - q) + ' ' + f(y1) + ' ' + f(x1 - c1) + ' ' + f(y1) + ' ' + f(x1 - p) + ' ' + f(y1) +
+
+          ' L ' + f(x0 + p) + ' ' + f(y1) +
+          ' C ' + f(x0 + c1) + ' ' + f(y1) + ' ' + f(x0 + q) + ' ' + f(y1) + ' ' + f(x0 + dx1) + ' ' + f(y1 - dy1) +
+          ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x0 + dy1) + ' ' + f(y1 - dx1) +
+          ' C ' + f(x0) + ' ' + f(y1 - q) + ' ' + f(x0) + ' ' + f(y1 - c1) + ' ' + f(x0) + ' ' + f(y1 - p) +
+
+          ' L ' + f(x0) + ' ' + f(y0 + p) +
+          ' C ' + f(x0) + ' ' + f(y0 + c1) + ' ' + f(x0) + ' ' + f(y0 + q) + ' ' + f(x0 + dy1) + ' ' + f(y0 + dx1) +
+          ' A ' + f(cr) + ' ' + f(cr) + ' 0 0 1 ' + f(x0 + dx1) + ' ' + f(y0 + dy1) +
+          ' C ' + f(x0 + q) + ' ' + f(y0) + ' ' + f(x0 + c1) + ' ' + f(y0) + ' ' + f(x0 + p) + ' ' + f(y0) +
+          ' Z'
+        );
+      }
+
+      function initAppleSquircleEngine() {
+        const supportsClipPath =
+          typeof CSS !== 'undefined' &&
+          typeof CSS.supports === 'function' &&
+          (CSS.supports('clip-path', 'path("M 0 0 L 1 1 Z")') ||
+            CSS.supports('-webkit-clip-path', 'path("M 0 0 L 1 1 Z")'));
+
+        if (!supportsClipPath) return;
+
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        const SMOOTHING = 0.6; /* Apple iOS 标准连续曲率平滑系数 */
+
+        const RULES = [
+          { sel: '.hero-btn-shell', r: 19, outerOnly: true, outset: 5 },
+          { sel: '.hero-start-btn', r: 14, border: true },
+          { sel: '.btn-primary', r: 14, border: true },
+          { sel: '.btn-outline', r: 13, border: true },
+          { sel: '.dim-chip', r: 15, border: true },
+          { sel: '.opt-btn', r: 15, border: true },
+          { sel: '.top-card', r: 20, border: true },
+          { sel: '.combo-card', r: 20, border: true },
+          { sel: '.pair-card', r: 20, border: true },
+          { sel: '.reward-box', r: 20, border: true },
+          { sel: '.reward-img-box', r: 14, border: true },
+          { sel: '.modal-box', r: 26, border: true },
+          { sel: '.hist-item', r: 14, border: false },
+          { sel: '.btn-text', r: 10, border: false },
+          { sel: '.bar-row', r: 10, border: false }
+        ];
+
+        function findDirectSvg(el, cls) {
+          for (let i = 0; i < el.children.length; i++) {
+            const child = el.children[i];
+            if (child.tagName && child.tagName.toLowerCase() === 'svg' && child.classList.contains(cls)) {
+              return child;
+            }
+          }
+          return null;
+        }
+
+        function ensureRingSvg(el, isOuter) {
+          const cls = isOuter ? 'sq-ring-outer' : 'sq-ring';
+          let svg = findDirectSvg(el, cls);
+          if (!svg) {
+            svg = document.createElementNS(SVG_NS, 'svg');
+            svg.setAttribute('class', cls);
+            svg.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS(SVG_NS, 'path');
+            svg.appendChild(path);
+            el.appendChild(svg);
+          }
+          return svg;
+        }
+
+        function updateEl(el) {
+          const cfg = el._sqCfg;
+          if (!cfg) return;
+          const w = el.offsetWidth;
+          const h = el.offsetHeight;
+          if (w < 4 || h < 4) return;
+
+          const cls = cfg.outerOnly ? 'sq-ring-outer' : 'sq-ring';
+          const needsSvg = cfg.outerOnly || cfg.border;
+          const hasSvg = !needsSvg || !!findDirectSvg(el, cls);
+          const key = w + 'x' + h + ':' + cfg.r;
+          if (el._sqKey === key && hasSvg) return;
+          el._sqKey = key;
+
+          if (cfg.outerOnly) {
+            const ow = w + cfg.outset * 2;
+            const oh = h + cfg.outset * 2;
+            const svg = ensureRingSvg(el, true);
+            svg.setAttribute('viewBox', '0 0 ' + ow + ' ' + oh);
+            svg.firstChild.setAttribute('d', buildAppleSquirclePath(ow, oh, cfg.r, SMOOTHING, 0.5));
+            return;
+          }
+
+          const clipD = buildAppleSquirclePath(w, h, cfg.r, SMOOTHING, 0);
+          el.style.clipPath = 'path("' + clipD + '")';
+          el.style.webkitClipPath = 'path("' + clipD + '")';
+
+          if (cfg.border) {
+            el.classList.add('sq-ready');
+            const svg = ensureRingSvg(el, false);
+            svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+            svg.firstChild.setAttribute('d', buildAppleSquirclePath(w, h, cfg.r, SMOOTHING, 0.5));
+          }
+        }
+
+        const ro = typeof ResizeObserver !== 'undefined'
+          ? new ResizeObserver((entries) => {
+              entries.forEach((entry) => updateEl(entry.target));
+            })
+          : null;
+
+        function bindNode(el, cfg) {
+          if (!el._sqCfg) {
+            el._sqCfg = cfg;
+            if (ro) ro.observe(el);
+          }
+          updateEl(el);
+        }
+
+        function scan(root) {
+          const target = root || document.body;
+          if (!target || target.nodeType !== 1) return;
+          RULES.forEach((cfg) => {
+            if (target.matches && target.matches(cfg.sel)) bindNode(target, cfg);
+            if (target.querySelectorAll) {
+              target.querySelectorAll(cfg.sel).forEach((node) => bindNode(node, cfg));
+            }
+          });
+        }
+
+        refreshSquircles = function (root) {
+          scan(root || document.body);
+          requestAnimationFrame(() => scan(root || document.body));
+        };
+
+        scan(document.body);
+
+        if (typeof MutationObserver !== 'undefined') {
+          let rafId = 0;
+          const mo = new MutationObserver((mutations) => {
+            let needScan = false;
+            for (let i = 0; i < mutations.length; i++) {
+              const m = mutations[i];
+              if (m.type === 'childList' && m.addedNodes.length) {
+                for (let j = 0; j < m.addedNodes.length; j++) {
+                  const n = m.addedNodes[j];
+                  if (n.nodeType === 1 && !n.classList.contains('ripple-dot') && !n.classList.contains('sq-ring') && !n.classList.contains('sq-ring-outer')) {
+                    needScan = true;
+                    break;
+                  }
+                }
+              }
+              if (needScan) break;
+            }
+            if (needScan && !rafId) {
+              rafId = requestAnimationFrame(() => {
+                rafId = 0;
+                scan(document.body);
+              });
+            }
+          });
+          mo.observe(document.body, { childList: true, subtree: true });
+        }
+
+        window.addEventListener('resize', () => {
+          document.querySelectorAll('.sq-ready, .hero-btn-shell').forEach((el) => {
+            el._sqKey = '';
+            updateEl(el);
           });
         });
       }
@@ -3384,6 +3750,7 @@ var _hmt = _hmt || [];
       bindRippleFeedback();
       initEvents();
       refreshIntroHistoryEntry();
+      initAppleSquircleEngine();
     })();
   </script>
 </body>
