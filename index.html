@@ -60,6 +60,7 @@ var _hmt = _hmt || [];
     .sq-ready {
       position: relative;
       border-color: transparent !important;
+      background-clip: padding-box;
     }
 
     .sq-ring {
@@ -82,9 +83,9 @@ var _hmt = _hmt || [];
 
     .sq-ring-outer {
       position: absolute;
-      inset: -5px;
-      width: calc(100% + 10px);
-      height: calc(100% + 10px);
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
       pointer-events: none;
       z-index: 0;
       overflow: visible;
@@ -4371,7 +4372,7 @@ var _hmt = _hmt || [];
         const SMOOTHING = 0.6; /* Apple iOS 标准连续曲率平滑系数 */
 
         const RULES = [
-          { sel: '.hero-btn-shell', r: 19, outerOnly: true, outset: 5 },
+          { sel: '.hero-btn-shell', r: 18, outerOnly: true, outset: 4 },
           { sel: '.hero-start-btn', r: 14, border: true },
           { sel: '.btn-primary', r: 14, border: true },
           { sel: '.btn-outline', r: 13, border: true },
@@ -4405,6 +4406,7 @@ var _hmt = _hmt || [];
           if (!svg) {
             svg = document.createElementNS(SVG_NS, 'svg');
             svg.setAttribute('class', cls);
+            svg.setAttribute('preserveAspectRatio', 'none');
             svg.setAttribute('aria-hidden', 'true');
             const path = document.createElementNS(SVG_NS, 'path');
             svg.appendChild(path);
@@ -4413,17 +4415,39 @@ var _hmt = _hmt || [];
           return svg;
         }
 
-        function updateEl(el) {
+        function measureBorderBox(el, entry) {
+          if (entry && entry.borderBoxSize) {
+            const box = Array.isArray(entry.borderBoxSize) ? entry.borderBoxSize[0] : entry.borderBoxSize;
+            if (box && box.inlineSize > 0 && box.blockSize > 0) {
+              el._sqBox = { w: box.inlineSize, h: box.blockSize };
+              return el._sqBox;
+            }
+          }
+          if (el._sqBox && Math.abs(el._sqBox.w - el.offsetWidth) <= 1 && Math.abs(el._sqBox.h - el.offsetHeight) <= 1) {
+            return el._sqBox;
+          }
+          const cs = window.getComputedStyle(el);
+          if (!cs.transform || cs.transform === 'none') {
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              return { w: rect.width, h: rect.height };
+            }
+          }
+          return { w: el.offsetWidth, h: el.offsetHeight };
+        }
+
+        function updateEl(el, entry) {
           const cfg = el._sqCfg;
           if (!cfg) return;
-          const w = el.offsetWidth;
-          const h = el.offsetHeight;
+          const box = measureBorderBox(el, entry);
+          const w = box.w;
+          const h = box.h;
           if (w < 4 || h < 4) return;
 
           const cls = cfg.outerOnly ? 'sq-ring-outer' : 'sq-ring';
           const needsSvg = cfg.outerOnly || cfg.border;
           const hasSvg = !needsSvg || !!findDirectSvg(el, cls);
-          const key = w + 'x' + h + ':' + cfg.r;
+          const key = w.toFixed(1) + 'x' + h.toFixed(1) + ':' + cfg.r;
           if (el._sqKey === key && hasSvg) return;
           el._sqKey = key;
 
@@ -4431,26 +4455,37 @@ var _hmt = _hmt || [];
             const ow = w + cfg.outset * 2;
             const oh = h + cfg.outset * 2;
             const svg = ensureRingSvg(el, true);
-            svg.setAttribute('viewBox', '0 0 ' + ow + ' ' + oh);
+            svg.setAttribute('viewBox', '0 0 ' + ow.toFixed(2) + ' ' + oh.toFixed(2));
             svg.firstChild.setAttribute('d', buildAppleSquirclePath(ow, oh, cfg.r, SMOOTHING, 0.5));
+            return;
+          }
+
+          if (cfg.border) {
+            const cs = window.getComputedStyle(el);
+            const bw = parseFloat(cs.borderLeftWidth) || 0;
+            const pw = Math.max(2, w - bw * 2);
+            const ph = Math.max(2, h - bw * 2);
+            const innerR = Math.max(0, cfg.r - bw);
+
+            const clipD = buildAppleSquirclePath(w, h, cfg.r, SMOOTHING, bw);
+            el.style.clipPath = 'path("' + clipD + '")';
+            el.style.webkitClipPath = 'path("' + clipD + '")';
+
+            el.classList.add('sq-ready');
+            const svg = ensureRingSvg(el, false);
+            svg.setAttribute('viewBox', '0 0 ' + pw.toFixed(2) + ' ' + ph.toFixed(2));
+            svg.firstChild.setAttribute('d', buildAppleSquirclePath(pw, ph, innerR, SMOOTHING, 0.5));
             return;
           }
 
           const clipD = buildAppleSquirclePath(w, h, cfg.r, SMOOTHING, 0);
           el.style.clipPath = 'path("' + clipD + '")';
           el.style.webkitClipPath = 'path("' + clipD + '")';
-
-          if (cfg.border) {
-            el.classList.add('sq-ready');
-            const svg = ensureRingSvg(el, false);
-            svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-            svg.firstChild.setAttribute('d', buildAppleSquirclePath(w, h, cfg.r, SMOOTHING, 0.5));
-          }
         }
 
         const ro = typeof ResizeObserver !== 'undefined'
           ? new ResizeObserver((entries) => {
-              entries.forEach((entry) => updateEl(entry.target));
+              entries.forEach((entry) => updateEl(entry.target, entry));
             })
           : null;
 
@@ -4510,6 +4545,7 @@ var _hmt = _hmt || [];
         window.addEventListener('resize', () => {
           document.querySelectorAll('.sq-ready, .hero-btn-shell').forEach((el) => {
             el._sqKey = '';
+            el._sqBox = null;
             updateEl(el);
           });
         });
