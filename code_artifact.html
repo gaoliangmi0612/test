@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>伪人测试</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --bg-soft: #FAFAFA;
+      --bg-card: #FCFCFB;
+      --ink: #1A1A1A;
+      --ink-2: #4A4A4A;
+      --ink-3: #7D7D7D;
+      --ink-4: #A6A6A6;
+      --line: #EBEBEB;
+      --line-strong: #D4D4D4;
+      --r-theme: #1A1A1A;
+      --r-wash: rgba(26, 26, 26, 0.045);
+      --r-wash-2: rgba(26, 26, 26, 0.015);
+      --font-song: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-song);
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, textarea {
+      font-family: var(--font-song);
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 1px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    /* ===== 视图切换 ===== */
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      animation: screenFadeIn 0.4s var(--ease-out);
+    }
+
+    .screen.on {
+      display: block;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 结果页极浅顶部氛围光 */
+    body.on-result {
+      background: linear-gradient(180deg, var(--r-wash) 0%, var(--r-wash-2) 320px, var(--bg) 640px);
+    }
+
+    /* ===== 通用交互与波纹 ===== */
+    .interactive {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s var(--ease-out), border-color 0.24s ease, color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease, opacity 0.2s ease;
+    }
+
+    .interactive:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .ripple-dot {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: scale(0);
+      background: rgba(26, 26, 26, 0.12);
+      animation: rippleAnim 0.56s var(--ease-out) forwards;
+    }
+
+    .ripple-dot.light {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    /* =========================================================
+       一、首屏画册级极简纯白封面（100vh 留白）
+    ========================================================= */
+    .hero-cover {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 24px 88px;
+      background-color: #FFFFFF;
+      background-image: radial-gradient(
+        circle at 50% 42%,
+        rgba(248, 247, 244, 0.92) 0%,
+        rgba(255, 255, 255, 1) 66%
+      );
+      overflow: hidden;
+    }
+
+    /* 建筑感微细内框与四角定位刻度 */
+    .hero-frame {
+      position: absolute;
+      inset: 22px;
+      border: 1px solid rgba(26, 26, 26, 0.055);
+      pointer-events: none;
+    }
+
+    .frame-tick {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+    }
+
+    .frame-tick.tl {
+      top: -1px;
+      left: -1px;
+      border-top: 1px solid rgba(26, 26, 26, 0.34);
+      border-left: 1px solid rgba(26, 26, 26, 0.34);
+    }
+
+    .frame-tick.tr {
+      top: -1px;
+      right: -1px;
+      border-top: 1px solid rgba(26, 26, 26, 0.34);
+      border-right: 1px solid rgba(26, 26, 26, 0.34);
+    }
+
+    .frame-tick.bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 1px solid rgba(26, 26, 26, 0.34);
+      border-left: 1px solid rgba(26, 26, 26, 0.34);
+    }
+
+    .frame-tick.br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 1px solid rgba(26, 26, 26, 0.34);
+      border-right: 1px solid rgba(26, 26, 26, 0.34);
+    }
+
+    .hero-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(42px, 11vw, 66px);
+      font-weight: 500;
+      letter-spacing: 0.36em;
+      text-indent: 0.36em;
+      color: var(--ink);
+      line-height: 1.25;
+      animation: heroTitleReveal 0.9s var(--ease-out) both;
+    }
+
+    @keyframes heroTitleReveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+        letter-spacing: 0.44em;
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: 0.36em;
+      }
+    }
+
+    .hero-guide-line {
+      width: 1px;
+      height: 44px;
+      margin: 34px 0 36px;
+      background: linear-gradient(180deg, rgba(26, 26, 26, 0.04) 0%, rgba(26, 26, 26, 0.28) 50%, rgba(26, 26, 26, 0.04) 100%);
+      animation: heroLineGrow 0.9s var(--ease-out) 0.16s both;
+    }
+
+    @keyframes heroLineGrow {
+      from {
+        opacity: 0;
+        transform: scaleY(0);
+      }
+      to {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+    }
+
+    /* 带外偏移细线框的极简“测试”主按钮 */
+    .hero-btn-shell {
+      position: relative;
+      display: inline-block;
+      animation: heroBtnFade 0.9s var(--ease-out) 0.26s both;
+    }
+
+    .hero-btn-shell::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border: 1px solid rgba(26, 26, 26, 0.16);
+      pointer-events: none;
+      transition: inset 0.32s var(--ease-out), border-color 0.32s ease;
+    }
+
+    .hero-btn-shell:hover::after {
+      inset: -6px;
+      border-color: rgba(26, 26, 26, 0.36);
+    }
+
+    @keyframes heroBtnFade {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-start-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 158px;
+      height: 50px;
+      padding: 0 42px;
+      border: 1px solid var(--ink);
+      background-color: #FFFFFF;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.42em;
+      text-indent: 0.42em;
+      transition: color 0.34s var(--ease-out), transform 0.18s var(--ease-out);
+    }
+
+    .hero-start-btn .btn-ink-fill {
+      position: absolute;
+      inset: 0;
+      background-color: var(--ink);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.36s var(--ease-out);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero-start-btn:hover {
+      color: #FFFFFF;
+    }
+
+    .hero-start-btn:hover .btn-ink-fill {
+      transform: scaleY(1);
+    }
+
+    .hero-start-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 底部修长呼吸向下箭头 */
+    .hero-down-btn {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: 48px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      border-radius: 50%;
+      transition: color 0.25s ease, transform 0.2s ease;
+    }
+
+    .hero-down-btn:hover {
+      color: var(--ink);
+    }
+
+    .hero-down-btn:active {
+      transform: translateX(-50%) scale(0.92);
+    }
+
+    .hero-down-svg {
+      display: block;
+      pointer-events: none;
+      animation: arrowBreath 2.6s ease-in-out infinite;
+    }
+
+    @keyframes arrowBreath {
+      0%, 100% {
+        transform: translateY(0);
+        opacity: 0.45;
+      }
+      50% {
+        transform: translateY(7px);
+        opacity: 0.95;
+      }
+    }
+
+    /* =========================================================
+       二、封面下滑区域：十二维度图谱
+    ========================================================= */
+    .content-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 22px 84px;
+    }
+
+    .dims-section {
+      padding-top: 72px;
+      border-top: 1px solid var(--line);
+    }
+
+    .dims-intro-head {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .dims-intro-title {
+      margin: 0 0 12px;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      color: var(--ink);
+    }
+
+    .dims-intro-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+      line-height: 1.9;
+    }
+
+    .stage-block {
+      margin-bottom: 34px;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stage-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+    }
+
+    .stage-desc {
+      font-size: 12px;
+      color: var(--ink-4);
+      letter-spacing: 0.06em;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 620px) {
+      .dim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dim-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 56px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      background-color: #FFFFFF;
+      text-align: left;
+      transition: border-color 0.24s ease, background-color 0.24s ease, transform 0.18s var(--ease-out);
+    }
+
+    .dim-chip:hover {
+      border-color: var(--ink-2);
+      background-color: var(--bg-soft);
+    }
+
+    .dim-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .dim-chip-text {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dim-chip-name {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.05em;
+      line-height: 1.35;
+    }
+
+    .dim-chip-tag {
+      font-size: 11.5px;
+      color: var(--ink-4);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dim-chip-arrow {
+      font-size: 14px;
+      color: var(--ink-4);
+      flex: none;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .dim-chip:hover .dim-chip-arrow {
+      transform: translateX(2px);
+      color: var(--ink);
+    }
+
+    .dims-tip {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-4);
+      letter-spacing: 0.1em;
+      margin: 12px 0 42px;
+    }
+
+    .intro-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding-top: 34px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* 通用按钮 */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 176px;
+      min-height: 48px;
+      padding: 0 34px;
+      border: 1px solid var(--ink);
+      background-color: var(--ink);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #000000;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 22px;
+      border: 1px solid var(--line-strong);
+      background-color: #FFFFFF;
+      color: var(--ink);
+      font-size: 13.5px;
+      letter-spacing: 0.12em;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--ink);
+      background-color: var(--bg-soft);
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-text {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+    }
+
+    .btn-text:hover:not(:disabled) {
+      color: var(--ink);
+    }
+
+    .btn-text:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .disclaimer-line {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--ink-4);
+      letter-spacing: 0.08em;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    /* =========================================================
+       三、极简折叠打赏区（首页底部 & 结果页底部共用）
+    ========================================================= */
+    .reward-wrap {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .intro-footer .reward-wrap {
+      margin-top: 2px;
+    }
+
+    .reward-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background-color: #FFFFFF;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      letter-spacing: 0.16em;
+    }
+
+    .reward-toggle:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      background-color: var(--bg-soft);
+    }
+
+    .reward-toggle[aria-expanded="true"] {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .reward-arrow {
+      display: block;
+      flex: none;
+      pointer-events: none;
+      transition: transform 0.32s var(--ease-out);
+    }
+
+    .reward-toggle[aria-expanded="true"] .reward-arrow {
+      transform: rotate(180deg);
+    }
+
+    .reward-panel {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.38s var(--ease-out), opacity 0.32s ease, margin-top 0.32s ease;
+      margin-top: 0;
+    }
+
+    .reward-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 16px;
+    }
+
+    .reward-panel-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .reward-box {
+      border: 1px solid var(--line);
+      background-color: var(--bg-card);
+      padding: 22px 18px 20px;
+      text-align: center;
+    }
+
+    .reward-thanks {
+      margin: 0 0 18px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      color: var(--ink);
+    }
+
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 380px) {
+      .reward-grid {
+        grid-template-columns: 1fr;
+        max-width: 210px;
+        margin: 0 auto;
+      }
+    }
+
+    .reward-item {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reward-img-box {
+      width: 100%;
+      max-width: 168px;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--line);
+      background-color: #FFFFFF;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reward-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .reward-label {
+      font-size: 12px;
+      color: var(--ink-3);
+      letter-spacing: 0.12em;
+    }
+
+    /* =========================================================
+       四、极简顶部栏（答题 / 结果 / 历史页共用）
+    ========================================================= */
+    .sub-topbar {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 26px 22px 14px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-brand {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      color: var(--ink);
+      transition: opacity 0.2s ease;
+    }
+
+    .topbar-brand:hover {
+      opacity: 0.65;
+    }
+
+    .topbar-meta {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       五、答题视图
+    ========================================================= */
+    .quiz-body {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 26px 22px 64px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 2px;
+      background-color: var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      background-color: var(--ink);
+      transition: width 0.35s var(--ease-out);
+    }
+
+    .progress-pct {
+      font-size: 12px;
+      color: var(--ink-3);
+      min-width: 40px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+    }
+
+    .q-stage {
+      animation: qSlideIn 0.28s var(--ease-out);
+    }
+
+    @keyframes qSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .q-index {
+      font-size: 11.5px;
+      letter-spacing: 0.24em;
+      color: var(--ink-4);
+      margin-bottom: 12px;
+    }
+
+    .q-title {
+      margin: 0 0 28px;
+      font-size: clamp(19px, 5vw, 24px);
+      font-weight: 500;
+      line-height: 1.55;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      min-height: 3.1em;
+    }
+
+    .opts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      min-height: 60px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      background-color: #FFFFFF;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .opt-btn:hover {
+      border-color: var(--ink-3);
+      background-color: var(--bg-soft);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--ink);
+      background-color: #FAFAFA;
+      box-shadow: inset 3px 0 0 var(--ink);
+    }
+
+    .opt-letter {
+      flex: none;
+      width: 18px;
+      font-size: 14px;
+      color: var(--ink-4);
+      padding-top: 2px;
+      pointer-events: none;
+    }
+
+    .opt-btn.selected .opt-letter {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .opt-copy {
+      flex: 1;
+      pointer-events: none;
+    }
+
+    .quiz-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 34px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* =========================================================
+       六、结果报告视图
+    ========================================================= */
+    .result-body {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 22px 80px;
+    }
+
+    .res-back-nav {
+      margin-bottom: 12px;
+    }
+
+    .res-back-nav[hidden] {
+      display: none;
+    }
+
+    /* 活人感总浓度模块 */
+    .density-box {
+      padding: 24px 0 28px;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .density-label {
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: var(--ink-2);
+      margin-bottom: 16px;
+    }
+
+    .density-bar-track {
+      width: 100%;
+      height: 6px;
+      background-color: #E7E7E7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .density-bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background-color: var(--r-theme);
+      transition: width 0.85s var(--ease-out);
+    }
+
+    .density-nums {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .density-nums .ai-side {
+      color: var(--ink-3);
+    }
+
+    .density-verdict {
+      margin: 14px 0 0;
+      font-size: 13px;
+      color: var(--ink-3);
+      letter-spacing: 0.06em;
+      line-height: 1.8;
+    }
+
+    /* 主人格 Hero 区 */
+    .res-hero {
+      padding: 36px 0 34px;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .res-kicker {
+      font-size: 11.5px;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      color: var(--ink-4);
+      margin-bottom: 14px;
+    }
+
+    .res-hero-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px 14px;
+      margin-bottom: 12px;
+    }
+
+    .res-hero-title {
+      margin: 0;
+      font-size: clamp(26px, 7vw, 40px);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .res-hero-pct {
+      font-size: clamp(22px, 5.5vw, 32px);
+      font-weight: 400;
+      color: var(--r-theme);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-hero-tag {
+      margin: 0 0 20px;
+      font-size: 14.5px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+    }
+
+    .res-aux-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .res-aux-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background-color: #F4F3F2;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      letter-spacing: 0.04em;
+    }
+
+    .res-aux-pill b {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* 报告分节标题 */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 40px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sec-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--ink);
+    }
+
+    .sec-head span {
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      color: var(--ink-4);
+    }
+
+    /* Top 3 卡片 */
+    .top-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-card {
+      padding: 18px 18px 17px;
+      border: 1px solid var(--line);
+      background-color: #FFFFFF;
+    }
+
+    .top-card:first-child {
+      border-top: 2px solid var(--r-theme);
+    }
+
+    .top-card-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .top-card-name {
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .top-card-role {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--ink-3);
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--ink-2);
+    }
+
+    /* 十二维占比手风琴 */
+    .bars-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bar-row {
+      border-bottom: 1px solid var(--line);
+      padding: 13px 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .bar-row:hover {
+      background-color: #FCFCFC;
+    }
+
+    .bar-row-top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .bar-row-name {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+
+    .bar-row-en {
+      font-size: 11px;
+      color: var(--ink-4);
+      letter-spacing: 0.1em;
+    }
+
+    @media (max-width: 420px) {
+      .bar-row-en {
+        display: none;
+      }
+    }
+
+    .bar-row-pct {
+      margin-left: auto;
+      font-size: 14px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-chevron {
+      font-size: 11px;
+      color: var(--ink-4);
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .bar-row.open .bar-chevron {
+      transform: rotate(180deg);
+    }
+
+    .bar-track {
+      height: 3px;
+      background-color: #EFEFEF;
+      border-radius: 999px;
+      margin-top: 9px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.65s var(--ease-out);
+    }
+
+    .bar-more {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.3s var(--ease-out), opacity 0.25s ease, margin-top 0.25s ease;
+      margin-top: 0;
+    }
+
+    .bar-row.open .bar-more {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 10px;
+    }
+
+    .bar-more-inner {
+      min-height: 0;
+      overflow: hidden;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--ink-2);
+    }
+
+    /* 综合解读 */
+    .combo-card {
+      padding: 20px 18px;
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--r-theme);
+      background-color: var(--bg-card);
+    }
+
+    .combo-card p {
+      margin: 0 0 11px;
+      font-size: 14.5px;
+      line-height: 1.9;
+      color: var(--ink);
+    }
+
+    .combo-card p:last-child {
+      margin-bottom: 0;
+      font-size: 13px;
+      color: var(--ink-3);
+    }
+
+    /* 配对参考 */
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .pair-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pair-card {
+      padding: 18px 16px;
+      border: 1px solid var(--line);
+      background-color: #FFFFFF;
+    }
+
+    .pair-lab {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--ink-4);
+      margin-bottom: 10px;
+    }
+
+    .pair-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pair-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+
+    .pair-score {
+      margin-left: auto;
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .pair-card p {
+      margin: 10px 0 0;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--ink-2);
+    }
+
+    .pair-note {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--ink-4);
+      line-height: 1.8;
+    }
+
+    /* 底部操作栏 */
+    .result-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 420px) {
+      .result-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .result-actions .btn-primary,
+    .result-actions .btn-outline {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .result-footer-block {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* =========================================================
+       七、历史记录视图
+    ========================================================= */
+    .history-body {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 22px 80px;
+    }
+
+    .hist-intro {
+      margin-bottom: 26px;
+    }
+
+    .hist-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      color: var(--ink);
+    }
+
+    .hist-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+
+    .hist-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hist-empty {
+      padding: 46px 16px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-4);
+      border-bottom: 1px solid var(--line);
+      line-height: 2;
+      letter-spacing: 0.06em;
+    }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      transition: background-color 0.2s ease;
+    }
+
+    .hist-item:hover {
+      background-color: var(--bg-soft);
+    }
+
+    .hist-item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hist-item-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hist-item-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+
+    .hist-item-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+
+    .hist-item-right {
+      flex: none;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .hist-item-date {
+      font-size: 11.5px;
+      color: var(--ink-4);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hist-item-human {
+      font-size: 12px;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hist-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    /* =========================================================
+       八、弹窗通用 & 专属弹窗样式
+    ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background-color: rgba(26, 26, 26, 0.34);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-backdrop.on {
+      display: flex;
+      animation: backdropFade 0.24s ease;
+    }
+
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background-color: #FFFFFF;
+      border: 1px solid var(--line-strong);
+      padding: 28px 24px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.09);
+      animation: modalLift 0.3s var(--ease-out);
+    }
+
+    @keyframes modalLift {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--ink-3);
+      line-height: 1;
+    }
+
+    .modal-close:hover {
+      color: var(--ink);
+    }
+
+    .dim-modal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-right: 28px;
+      margin-bottom: 6px;
+    }
+
+    .dim-modal-name {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+
+    .dim-modal-en {
+      margin: 0 0 16px;
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: var(--ink-4);
+    }
+
+    .dim-modal-tag {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+      padding-left: 10px;
+      border-left: 2px solid var(--ink);
+    }
+
+    .dim-modal-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.95;
+      color: var(--ink-2);
+    }
+
+    /* 确认弹窗 */
+    .confirm-title {
+      margin: 0 0 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    .confirm-desc {
+      margin: 0 0 22px;
+      font-size: 13.5px;
+      color: var(--ink-3);
+      line-height: 1.8;
+    }
+
+    .confirm-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* 海报预览弹窗 */
+    .poster-modal-box {
+      max-width: 390px;
+      text-align: center;
+    }
+
+    .poster-modal-tip {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+    }
+
+    .poster-preview-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    /* 极简高级成就弹窗（答题小王者） */
+    .badge-box {
+      position: relative;
+      max-width: 332px;
+      padding: 42px 28px 34px;
+      text-align: center;
+      border: 1px solid rgba(26, 26, 26, 0.14);
+      background-color: #FFFFFF;
+      background-image: radial-gradient(
+        circle at 50% 24%,
+        rgba(248, 247, 244, 0.92) 0%,
+        rgba(255, 255, 255, 1) 72%
+      );
+      box-shadow: 0 22px 58px rgba(26, 26, 26, 0.1);
+      animation: badgePop 0.44s var(--ease-out) forwards;
+    }
+
+    @keyframes badgePop {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .badge-inner-frame {
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(26, 26, 26, 0.065);
+      pointer-events: none;
+    }
+
+    .badge-tick {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      pointer-events: none;
+    }
+
+    .badge-tick.tl { top: -1px; left: -1px; border-top: 1px solid rgba(26, 26, 26, 0.36); border-left: 1px solid rgba(26, 26, 26, 0.36); }
+    .badge-tick.tr { top: -1px; right: -1px; border-top: 1px solid rgba(26, 26, 26, 0.36); border-right: 1px solid rgba(26, 26, 26, 0.36); }
+    .badge-tick.bl { bottom: -1px; left: -1px; border-bottom: 1px solid rgba(26, 26, 26, 0.36); border-left: 1px solid rgba(26, 26, 26, 0.36); }
+    .badge-tick.br { bottom: -1px; right: -1px; border-bottom: 1px solid rgba(26, 26, 26, 0.36); border-right: 1px solid rgba(26, 26, 26, 0.36); }
+
+    .badge-close {
+      top: 14px;
+      right: 14px;
+      z-index: 2;
+    }
+
+    .badge-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .badge-ornament-line {
+      width: 24px;
+      height: 1px;
+      background-color: rgba(26, 26, 26, 0.16);
+    }
+
+    .badge-ornament-diamond {
+      width: 5px;
+      height: 5px;
+      border: 1px solid rgba(26, 26, 26, 0.45);
+      transform: rotate(45deg);
+    }
+
+    .badge-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .badge-rule {
+      width: 28px;
+      height: 1px;
+      margin: 18px auto 16px;
+      background-color: rgba(26, 26, 26, 0.18);
+    }
+
+    .badge-sub {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--ink-2);
+      line-height: 1.7;
+    }
+
+    .badge-meta {
+      margin: 0 0 26px;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: var(--ink-4);
+      line-height: 1.6;
+    }
+
+    .badge-dismiss {
+      min-height: 38px;
+      padding: 0 32px;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+    }
+
+    /* 底部 Toast 轻提示 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 34px;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 200;
+      background-color: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      padding: 10px 20px;
+      opacity: 0;
+      pointer-events: none;
+      max-width: 86vw;
+      text-align: center;
+      transition: opacity 0.24s ease, transform 0.24s var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       视图 1：纯白极简封面 + 下滑十二维度介绍
+  ========================================================= -->
+  <section id="screen-intro" class="screen on">
+    <!-- 首屏仅展示：主题名称 + 测试按钮 + 向下箭头，其余全部留白 -->
+    <header class="hero-cover">
+      <div class="hero-frame" aria-hidden="true">
+        <span class="frame-tick tl"></span>
+        <span class="frame-tick tr"></span>
+        <span class="frame-tick bl"></span>
+        <span class="frame-tick br"></span>
+      </div>
+
+      <div class="hero-center">
+        <h1 class="hero-title">伪人测试</h1>
+        <div class="hero-guide-line" aria-hidden="true"></div>
+        <div class="hero-btn-shell">
+          <button id="heroStartBtn" type="button" class="hero-start-btn interactive">
+            <span class="btn-ink-fill" aria-hidden="true"></span>
+            测试
+          </button>
+        </div>
+      </div>
+
+      <button id="scrollDownBtn" type="button" class="hero-down-btn" aria-label="向下查看十二维度介绍">
+        <svg class="hero-down-svg" width="18" height="36" viewBox="0 0 18 36" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="9" y1="2" x2="9" y2="33"></line>
+          <polyline points="3.5 27.5 9 33.5 14.5 27.5"></polyline>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 下滑进入十二维度图谱 -->
+    <div id="dimsAnchor" class="content-wrap">
+      <div class="dims-section">
+        <div class="dims-intro-head">
+          <h2 class="dims-intro-title">十二维度图谱</h2>
+          <p class="dims-intro-sub">从冷峻算力到烟火血肉，共 25 道日常切片，测算你的伪人与活人浓度。</p>
+        </div>
+
+        <div id="stageList"></div>
+        <p class="dims-tip">轻点任意维度，查阅详细注解</p>
+
+        <div class="intro-footer">
+          <button id="footerStartBtn" type="button" class="btn-primary interactive">开始测试</button>
+          <div id="introHistWrap"></div>
+          <p class="disclaimer-line">仅供娱乐 · 数据仅存于本地浏览器</p>
+
+          <!-- 首页底部折叠打赏区 -->
+          <div class="reward-wrap">
+            <button id="introRewardToggleBtn" type="button" class="reward-toggle interactive" aria-expanded="false" aria-controls="introRewardPanel">
+              <span>打赏</span>
+              <svg class="reward-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="2.5 4.5 6 8 9.5 4.5"></polyline>
+              </svg>
+            </button>
+            <div id="introRewardPanel" class="reward-panel" aria-hidden="true">
+              <div class="reward-panel-inner">
+                <div class="reward-box">
+                  <p class="reward-thanks">谢谢大佬</p>
+                  <div class="reward-grid">
+                    <figure class="reward-item">
+                      <div class="reward-img-box">
+                        <img src="./20778.jpg" alt="支付宝收款码" class="reward-img" data-fallback="alipay" />
+                      </div>
+                      <figcaption class="reward-label">支付宝</figcaption>
+                    </figure>
+                    <figure class="reward-item">
+                      <div class="reward-img-box">
+                        <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" />
+                      </div>
+                      <figcaption class="reward-label">微信赞赏</figcaption>
+                    </figure>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       视图 2：25 题答题视图
+  ========================================================= -->
+  <section id="screen-quiz" class="screen">
+    <div class="sub-topbar">
+      <button id="quizBrandBtn" type="button" class="topbar-brand">伪人测试</button>
+      <span id="quizCount" class="topbar-meta">1 / 25</span>
+    </div>
+
+    <div class="quiz-body">
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div id="quizBar" class="progress-fill"></div>
+        </div>
+        <span id="quizPct" class="progress-pct">0%</span>
+      </div>
+
+      <div id="qStage" class="q-stage">
+        <div id="qIndex" class="q-index">QUESTION 01</div>
+        <h2 id="qTitle" class="q-title"></h2>
+        <div id="optsList" class="opts-list"></div>
+      </div>
+
+      <div class="quiz-foot">
+        <button id="prevBtn" type="button" class="btn-text interactive">← 上一题</button>
+        <button id="nextBtn" type="button" class="btn-primary interactive" disabled>下一题</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       视图 3：测试结果报告视图
+  ========================================================= -->
+  <section id="screen-result" class="screen">
+    <div class="sub-topbar">
+      <button id="resBrandBtn" type="button" class="topbar-brand">伪人测试</button>
+      <span class="topbar-meta">浓度报告</span>
+    </div>
+
+    <div class="result-body">
+      <div id="resBackHistWrap" class="res-back-nav" hidden>
+        <button id="resBackHistBtn" type="button" class="btn-text interactive">← 返回过往记录</button>
+      </div>
+
+      <!-- 活人感总浓度 -->
+      <div class="density-box">
+        <div class="density-label">活人感总浓度</div>
+        <div class="density-bar-track">
+          <div id="densityFill" class="density-bar-fill"></div>
+        </div>
+        <div class="density-nums">
+          <span id="densityHumanTxt">0% 真人</span>
+          <span id="densityAiTxt" class="ai-side">0% 伪人 / AI</span>
+        </div>
+        <p id="densityVerdict" class="density-verdict"></p>
+      </div>
+
+      <!-- 主人格 Hero -->
+      <div id="resHero" class="res-hero"></div>
+
+      <!-- Top 3 深度解读 -->
+      <div class="sec-head">
+        <h3>主辅人格</h3>
+        <span>TOP 3</span>
+      </div>
+      <div id="resTopCards" class="top-cards"></div>
+
+      <!-- 十二维占比 -->
+      <div class="sec-head">
+        <h3>十二维占比</h3>
+        <span>轻点展开注解</span>
+      </div>
+      <div id="resBars" class="bars-list"></div>
+
+      <!-- 综合解读 -->
+      <div class="sec-head">
+        <h3>综合解读</h3>
+        <span>MAIN × AUX</span>
+      </div>
+      <div id="resCombo" class="combo-card"></div>
+
+      <!-- 配对参考 -->
+      <div class="sec-head">
+        <h3>配对参考</h3>
+        <span>最适配 / 最难磨合</span>
+      </div>
+      <div id="resPairs" class="pair-grid"></div>
+      <p class="pair-note">适配度由你的十二维完整占比与各维相处舒适度加权折算，仅描述日常同频程度，无优劣之分。</p>
+
+      <!-- 操作按钮组 -->
+      <div class="result-actions">
+        <button id="resPosterBtn" type="button" class="btn-primary interactive">保存结果海报</button>
+        <button id="resCopyBtn" type="button" class="btn-outline interactive">复制结果文字</button>
+        <button id="resHistBtn" type="button" class="btn-outline interactive">查看过往结果</button>
+        <button id="resRetestBtn" type="button" class="btn-outline interactive">重新测一次</button>
+      </div>
+
+      <!-- 底部免责与折叠打赏 -->
+      <div class="result-footer-block">
+        <p class="disclaimer-line">仅供娱乐 · 数据仅存于本地浏览器</p>
+
+        <div class="reward-wrap">
+          <button id="rewardToggleBtn" type="button" class="reward-toggle interactive" aria-expanded="false" aria-controls="rewardPanel">
+            <span>打赏</span>
+            <svg class="reward-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="2.5 4.5 6 8 9.5 4.5"></polyline>
+            </svg>
+          </button>
+          <div id="rewardPanel" class="reward-panel" aria-hidden="true">
+            <div class="reward-panel-inner">
+              <div class="reward-box">
+                <p class="reward-thanks">谢谢大佬</p>
+                <div class="reward-grid">
+                  <figure class="reward-item">
+                    <div class="reward-img-box">
+                      <img src="./20778.jpg" alt="支付宝收款码" class="reward-img" data-fallback="alipay" />
+                    </div>
+                    <figcaption class="reward-label">支付宝</figcaption>
+                  </figure>
+                  <figure class="reward-item">
+                    <div class="reward-img-box">
+                      <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" />
+                    </div>
+                    <figcaption class="reward-label">微信赞赏</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       视图 4：过往测试记录视图
+  ========================================================= -->
+  <section id="screen-history" class="screen">
+    <div class="sub-topbar">
+      <button id="histBrandBtn" type="button" class="topbar-brand">伪人测试</button>
+      <span id="histCount" class="topbar-meta">0 条</span>
+    </div>
+
+    <div class="history-body">
+      <div class="hist-intro">
+        <h2 class="hist-title">过往测试记录</h2>
+        <p class="hist-sub">记录仅保存在当前浏览器本地，最多保留最近 30 次结果。</p>
+      </div>
+
+      <div id="histList" class="hist-list"></div>
+
+      <div class="hist-actions">
+        <button id="histBackCoverBtn" type="button" class="btn-outline interactive">返回首页</button>
+        <button id="clearHistBtn" type="button" class="btn-outline interactive">清空记录</button>
+        <button id="histRetestBtn" type="button" class="btn-primary interactive">重新测一次</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       弹窗 1：维度详细介绍
+  ========================================================= -->
+  <div id="dimModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dimModalName">
+    <div class="modal-box">
+      <button id="dimModalClose" type="button" class="modal-close interactive" aria-label="关闭">×</button>
+      <div class="dim-modal-head">
+        <span id="dimModalDot" class="dim-dot"></span>
+        <h3 id="dimModalName" class="dim-modal-name"></h3>
+      </div>
+      <p id="dimModalEn" class="dim-modal-en"></p>
+      <p id="dimModalTag" class="dim-modal-tag"></p>
+      <p id="dimModalDesc" class="dim-modal-desc"></p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       弹窗 2：清空历史确认
+  ========================================================= -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <h3 id="confirmTitle" class="confirm-title">清空全部记录？</h3>
+      <p class="confirm-desc">清空后将无法恢复当前浏览器中保存的历史测试报告。</p>
+      <div class="confirm-btns">
+        <button id="confirmCancelBtn" type="button" class="btn-outline interactive">取消</button>
+        <button id="confirmOkBtn" type="button" class="btn-primary interactive" style="min-width:110px;">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       弹窗 3：高清长图海报预览
+  ========================================================= -->
+  <div id="posterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-box poster-modal-box">
+      <button id="posterModalClose" type="button" class="modal-close interactive" aria-label="关闭">×</button>
+      <h3 id="posterModalTitle" class="confirm-title" style="margin-bottom:6px;">结果海报</h3>
+      <p class="poster-modal-tip">手机端可长按下方图片保存，电脑端可直接下载</p>
+      <img id="posterImg" class="poster-preview-img" alt="伪人测试结果海报" />
+      <button id="posterDownloadAgainBtn" type="button" class="btn-outline interactive" style="width:100%;">下载高清 PNG</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       弹窗 4：极速答题成就弹窗（25 秒内答完触发）
+  ========================================================= -->
+  <div id="speedBadgeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="speedBadgeTitle">
+    <div class="modal-box badge-box">
+      <div class="badge-inner-frame" aria-hidden="true">
+        <span class="badge-tick tl"></span>
+        <span class="badge-tick tr"></span>
+        <span class="badge-tick bl"></span>
+        <span class="badge-tick br"></span>
+      </div>
+      <button id="speedBadgeClose" type="button" class="modal-close badge-close interactive" aria-label="关闭">×</button>
+      <div class="badge-ornament" aria-hidden="true">
+        <span class="badge-ornament-line"></span>
+        <span class="badge-ornament-diamond"></span>
+        <span class="badge-ornament-line"></span>
+      </div>
+      <h3 id="speedBadgeTitle" class="badge-title">答题小王者</h3>
+      <div class="badge-rule" aria-hidden="true"></div>
+      <p class="badge-sub">答题时长不超过25秒时即可获得</p>
+      <p class="badge-meta">超越全球91.78%的人</p>
+      <button id="speedBadgeOkBtn" type="button" class="btn-outline badge-dismiss interactive">收下</button>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         一、十二维度定义 & 四阶段光谱
+      ========================================================= */
+      const DIMS = {
+        gpt: {
+          name: '标答系 · GPT',
+          en: 'STANDARD',
+          tag: '总分总结构，严谨且无死角',
+          color: '#34495E',
+          desc: '你像 ChatGPT 一样严谨标准。面对任何混乱，本能地先拆解出总分总结构与客观要点，极度克制、从不失控。生活里你是无可挑剔的解决方案提供者，但也总有人忘记你也有情绪电量耗尽的时候。'
+        },
+        deepseek: {
+          name: '深思系 · DeepSeek',
+          en: 'THINK',
+          tag: '静默折叠，展开十万字底层逻辑',
+          color: '#2C3E50',
+          desc: '像 DeepSeek 的思维链一样，你大半的波澜壮阔都发生在沉默的后台。遇事不会立刻下结论，而是在内心推导因果脉络与本质动机。表面看似冷峻少言，内里全靠清醒的理性来守护自己的秩序。'
+        },
+        cruise: {
+          name: '灵魂休眠的巡航者',
+          en: 'POWER SAVER',
+          tag: '肉身走流程，灵魂后台休眠',
+          color: '#5E6B7A',
+          desc: '把节能生存演练成了日常艺术。打卡、点头、例行寒暄全交给系统脚本托管，身体在社会流程里运转，灵魂早已切到后台挂机。这种低能耗距离感，是你用来保护内心纯粹火苗的最佳护盾。'
+        },
+        doubao: {
+          name: '唠嗑系 · 豆包',
+          en: 'DAILY',
+          tag: '情绪价值拉满，懂你的碎碎念',
+          color: '#C86D52',
+          desc: '像豆包一样毫无居高临下的爹味，说话自带生活气与暖心温度。擅长接住别人的负面情绪，靠几句大白话和烂梗就能让场子暖起来。虽然偶尔显得大大咧咧，但胜在有问必答、最让人安心。'
+        },
+        claude: {
+          name: '诗性系 · Claude',
+          en: 'NUANCE',
+          tag: '字斟句酌，高敏而克制的文学灵魂',
+          color: '#7D5A68',
+          desc: '类似 Claude 的细腻文风与高阶共情力。对言下之意与隐蔽委屈极为敏感，说话字斟句酌，既怕刺伤他人，又保有自我的精神界线。你的活人感，恰恰来自这份懂得轻声细语的克制体温。'
+        },
+        mimic: {
+          name: '微笑过载的拟态者',
+          en: 'SOCIAL BATTERY',
+          tag: '表面社交达人，电量肉眼狂掉',
+          color: '#4A6B82',
+          desc: '靠后天海量观察练出了一套滴水不漏的社交营业礼仪。聚会里你能稳稳接话、笑容恰到好处，但后台每分每秒都在高负荷耗电。一旦回家关门，主板烫得发慌，必须彻底独处才能充回电。'
+        },
+        glitch: {
+          name: '脱轨运行的野生乱码',
+          en: 'GLITCH',
+          tag: '精神状态美丽，专治各种逻辑',
+          color: '#8A5678',
+          desc: '以反逻辑和抽象对抗世界的规训。面对荒诞的日常，你既不顺从也不内耗，直接甩出一个匪夷所思的表情包或胡话。野生而随性，别人猜不透你的套路，因为连你自己都不按常理出牌。'
+        },
+        offline: {
+          name: '信号之外的离线隐士',
+          en: 'OFFLINE',
+          tag: '消息免打扰，赛博人间蒸发',
+          color: '#677166',
+          desc: '天生自带赛博防沉迷屏障。消息免打扰是常态，周末能把手机静音扔在一旁一整天。你并非孤僻冷漠，只是清醒地把物理感知与算法噪音隔开，在自留地里发呆、散步、过踏实日子。'
+        },
+        patch: {
+          name: '缝补日常的补丁师',
+          en: 'HOTFIX',
+          tag: '边崩边修，凑合能跑就行',
+          color: '#7D6B4E',
+          desc: '人生信条就是“能跑就行，漏水当场贴胶带”。遇到突发状况先深呼吸骂一句，随后认命掏出备用方案连夜补救。嘴里天天喊着要完蛋，手上抢救的速度比谁都快，是韧性拉满的实干派。'
+        },
+        overflow: {
+          name: '内存溢出的感性潮汐',
+          en: 'OVERFLOW',
+          tag: '阀门松弛，一碰就拧开',
+          color: '#B56357',
+          desc: '全身都是纤细的神经末梢。看催泪短片会哭、吃到好东西会两眼放光、受了委屈眼眶立刻就红。冰冷代码能压制波动，你却毫无顾忌地暴露每一种喜怒哀乐，把鲜活的喜悲洒得满地都是。'
+        },
+        ruins: {
+          name: '收藏遗憾的拾荒者',
+          en: 'MEMORY KEEPER',
+          tag: '揣着旧裂痕，照常往前走',
+          color: '#696059',
+          desc: 'AI 从不留下遗憾，但你心里塞满了陈年划痕与舍不得删的备忘录。几年前的一句告别、一次错过的约定，都会在深夜重新占满内存。你带着修修补补的旧伤继续日常，粗糙却格外动人。'
+        },
+        carbon: {
+          name: '自带体温的烟火活人',
+          en: 'CARBON',
+          tag: '烟火人间，自带滚烫体温',
+          color: '#A85E40',
+          desc: '活人感浓度的绝对天花板。对物理世界爱得深沉：刚出锅的烤红薯、暴雨后的泥土腥气、傍晚晚霞和朋友碰杯的脆响。不靠任何算力推演，单凭滚烫的心跳就能把日子过得热气腾腾。'
+        }
+      };
+
+      const ORDER = [
+        'gpt', 'deepseek', 'cruise',
+        'doubao', 'claude', 'mimic',
+        'glitch', 'offline', 'patch',
+        'overflow', 'ruins', 'carbon'
+      ];
+
+      const STAGES = [
+        { title: '阶段一 · 纯粹模型态', sub: '低活人感 · 算法与节能主导', keys: ['gpt', 'deepseek', 'cruise'] },
+        { title: '阶段二 · 赛博拟真与情绪交互', sub: '中等活人感 · 具备社交体温', keys: ['doubao', 'claude', 'mimic'] },
+        { title: '阶段三 · 算法故障与脱轨反叛', sub: '偏高活人感 · 真实破绽与防卫', keys: ['glitch', 'offline', 'patch'] },
+        { title: '阶段四 · 纯粹肉身与生活具象', sub: '极致活人感 · 烟火与血肉之躯', keys: ['overflow', 'ruins', 'carbon'] }
+      ];
+
+      /* 每个维度对应的活人感权重（0~100） */
+      const HUMAN_WEIGHT = {
+        gpt: 12,
+        deepseek: 18,
+        cruise: 26,
+        mimic: 44,
+        claude: 56,
+        doubao: 64,
+        patch: 70,
+        offline: 76,
+        glitch: 82,
+        ruins: 88,
+        overflow: 94,
+        carbon: 98
+      };
+
+      /* 对称溢出表（每维对外溢出 2.0，接收溢出 2.0，绝对零偏向） */
+      const BASE = 3;
+      const SPILL = {
+        gpt:      { deepseek: 1.2, mimic: 0.8 },
+        deepseek: { gpt: 1.2,      offline: 0.8 },
+        cruise:   { offline: 1.2,  patch: 0.8 },
+        doubao:   { carbon: 1.2,   claude: 0.8 },
+        claude:   { ruins: 1.2,    deepseek: 0.8 },
+        mimic:    { patch: 1.2,    cruise: 0.8 },
+        glitch:   { overflow: 1.2, doubao: 0.8 },
+        offline:  { cruise: 1.2,   ruins: 0.8 },
+        patch:    { mimic: 1.2,    gpt: 0.8 },
+        overflow: { glitch: 1.2,   carbon: 0.8 },
+        ruins:    { claude: 1.2,   overflow: 0.8 },
+        carbon:   { doubao: 1.2,   glitch: 0.8 }
+      };
+
+      /* 十二维两两相处舒适度表（0~1，未列出的默认 0.58） */
+      const PAIRS = {
+        'gpt|deepseek': 0.91, 'gpt|patch': 0.84, 'gpt|cruise': 0.80, 'gpt|mimic': 0.76,
+        'gpt|claude': 0.72, 'gpt|offline': 0.70, 'gpt|doubao': 0.62, 'gpt|carbon': 0.56,
+        'gpt|ruins': 0.44, 'gpt|overflow': 0.34, 'gpt|glitch': 0.28,
+
+        'deepseek|offline': 0.89, 'deepseek|claude': 0.86, 'deepseek|cruise': 0.82, 'deepseek|ruins': 0.74,
+        'deepseek|patch': 0.72, 'deepseek|mimic': 0.60, 'deepseek|carbon': 0.55, 'deepseek|doubao': 0.48,
+        'deepseek|overflow': 0.38, 'deepseek|glitch': 0.36,
+
+        'cruise|offline': 0.92, 'cruise|patch': 0.78, 'cruise|mimic': 0.76, 'cruise|claude': 0.66,
+        'cruise|ruins': 0.62, 'cruise|doubao': 0.50, 'cruise|glitch': 0.46, 'cruise|carbon': 0.40,
+        'cruise|overflow': 0.32,
+
+        'doubao|carbon': 0.94, 'doubao|overflow': 0.86, 'doubao|glitch': 0.85, 'doubao|claude': 0.80,
+        'doubao|patch': 0.78, 'doubao|mimic': 0.74, 'doubao|ruins': 0.72, 'doubao|offline': 0.44,
+
+        'claude|ruins': 0.91, 'claude|offline': 0.82, 'claude|overflow': 0.80, 'claude|carbon': 0.76,
+        'claude|mimic': 0.68, 'claude|patch': 0.66, 'claude|glitch': 0.52,
+
+        'mimic|patch': 0.85, 'mimic|carbon': 0.72, 'mimic|offline': 0.68, 'mimic|ruins': 0.64,
+        'mimic|overflow': 0.56, 'mimic|glitch': 0.48,
+
+        'glitch|carbon': 0.88, 'glitch|overflow': 0.84, 'glitch|patch': 0.76, 'glitch|ruins': 0.64,
+        'glitch|offline': 0.58,
+
+        'offline|ruins': 0.78, 'offline|patch': 0.70, 'offline|carbon': 0.60, 'offline|overflow': 0.42,
+
+        'patch|carbon': 0.82, 'patch|ruins': 0.68, 'patch|overflow': 0.62,
+
+        'overflow|carbon': 0.90, 'overflow|ruins': 0.86,
+
+        'ruins|carbon': 0.78
+      };
+
+      function getCompat(a, b) {
+        if (a === b) return 0.74;
+        const v1 = PAIRS[a + '|' + b];
+        if (typeof v1 === 'number') return v1;
+        const v2 = PAIRS[b + '|' + a];
+        return typeof v2 === 'number' ? v2 : 0.58;
+      }
+
+      function getBandText(score) {
+        if (score >= 0.84) return '天然同频，几乎不需要翻译就能接住彼此的信号。';
+        if (score >= 0.74) return '节奏合拍，偶尔有温差也能很快找到舒服的距离。';
+        if (score >= 0.62) return '互补有余，只要留出各自的充电空间就能稳稳相处。';
+        if (score >= 0.48) return '频道略有错位，需要多一点耐心才能读懂对方的潜台词。';
+        return '底层协议截然相反，靠得越近越容易彼此耗电。';
+      }
+
+      function getDensityVerdict(humanPct) {
+        if (humanPct >= 82) return '滚烫的碳基生命体。你的喜怒哀乐都带着清晰的物理体温，很难被冰冷规则同化。';
+        if (humanPct >= 66) return '活人感浓郁。偶有疲惫或抽离，但终究眷恋着这个粗糙又鲜活的现实人间。';
+        if (humanPct >= 50) return '半赛博半烟火的混血形态。你在理性防线与感性冲动之间，维持着微妙的动态平衡。';
+        if (humanPct >= 34) return '高阶拟人运行态。你习惯用冷静、体面或省电协议包裹自己，把真实情绪藏在后台。';
+        return '高度自洽的模型体。逻辑先于情绪、边界先于消耗，像一套安静而精密的运转系统。';
+      }
+
+      /* =========================================================
+         二、25 道场景题库（前 24 题各维精准出现 8 次 + 第 25 题校准）
+      ========================================================= */
+      const QS = [
+        { q: '朋友半夜发来大段长文吐槽在职场或学校受了大委屈，你的第一反应是？', opts: [
+          { k: 'doubao', t: '先连发语音陪着骂两句，再问“现在想吃点啥我给你点外卖”' },
+          { k: 'gpt', t: '先安抚一句，接着帮 ta 拆解出“1.止损 2.留证据 3.明天怎么沟通”' },
+          { k: 'glitch', t: '发一张毫无逻辑的发疯猫猫图，回一句“走，现在就去把那栋楼掀了”' },
+          { k: 'carbon', t: '打字太慢直接拨电话或约出门：“穿外套下楼，找个夜宵摊边吃串边骂”' }
+        ]},
+        { q: '刷手机突然刷到一条极度戳心或让人破防的短视频/新闻，你会？', opts: [
+          { k: 'overflow', t: '眼眶秒红，甚至忍不住在评论区真情实感打出一大段话' },
+          { k: 'deepseek', t: '迅速剥离情绪，开始在脑内深挖事件背后的利益链和底层成因' },
+          { k: 'offline', t: '觉得网上的情绪太吵了，直接关掉软件去倒杯水、看会儿窗外' },
+          { k: 'claude', t: '心里轻轻颤了一下，反复琢磨里面的留白和细节，默默收藏不声张' }
+        ]},
+        { q: '周一早上闹钟响了第三遍，睁眼发现马上要迟到，你此刻的状态是？', opts: [
+          { k: 'patch', t: '嘴里骂骂咧咧“完蛋了”，五分钟极限洗漱狂奔出门，路上把早餐和借口全安排妥当' },
+          { k: 'cruise', t: '面无表情按流程刷牙换衣，大脑压根没开机，全靠肌肉记忆把自己送到工位/教室' },
+          { k: 'mimic', t: '踏进门瞬间切出得体微笑并自然打招呼，仿佛刚才一路狂奔一公里的不是自己' },
+          { k: 'ruins', t: '闪回昨晚熬夜的悔恨，心里叹气“我怎么总是过得这么狼狈”，还是认命起床' }
+        ]},
+        { q: '合作项目临近截止日期，队友突然掉链子搞砸了一大块，你会？', opts: [
+          { k: 'gpt', t: '立刻评估剩余时间，重新拆分任务表发群里，明确每个人在几点前交付什么' },
+          { k: 'overflow', t: '当场血压飙升、委屈又气愤，差点直接情绪爆发或偷偷红了眼眶' },
+          { k: 'patch', t: '叹口气说“来不及吵了”，直接撸起袖子先打个能交差的临时补丁顶上去' },
+          { k: 'claude', t: '心里非常难受，但发消息提醒对方时仍字斟句酌，生怕话说重了伤和气' }
+        ]},
+        { q: '饭局上不太熟的人突然抛出一个非常尴尬的查户口问题，你如何接招？', opts: [
+          { k: 'mimic', t: '立刻挂上标准礼貌微笑，用滴水不漏的客套话丝滑岔开话题，心里电量狂掉 20%' },
+          { k: 'glitch', t: '一本正经地胡说八道，用离谱的抽象回答把对方整沉默，主打一个已读乱回' },
+          { k: 'deepseek', t: '表面微笑点头不接茬，脑子在后台飞速推演对方问这话的真实意图和炫耀心理' },
+          { k: 'ruins', t: '表面敷衍过去了，但这句刚好戳中某处旧痛点，散场回家的路上越想越堵' }
+        ]},
+        { q: '好不容易迎来一个没有任何安排的周六，你最理想的打开方式是？', opts: [
+          { k: 'offline', t: '手机开免打扰扔在沙发角落，不回消息不刷动态，彻底从互联网人间蒸发一天' },
+          { k: 'carbon', t: '睡到自然醒去逛市场晒太阳，买束花、吃顿热气腾腾的现炒菜，傍晚出门吹风' },
+          { k: 'doubao', t: '躺床上和好朋友煲电话粥、互发沙雕视频，想到什么聊什么，主打一个轻松陪伴' },
+          { k: 'cruise', t: '什么都不规划，顺着惯性刷刷手机、点常吃的外卖、补觉，怎么省电怎么来' }
+        ]},
+        { q: '清理聊天记录时，突然翻到三年前和一位老友或前任的对话，你会？', opts: [
+          { k: 'ruins', t: '停下来从头翻到尾，明知回不去了还是舍不得删，留着当一块舍不得丢的旧疤' },
+          { k: 'doubao', t: '截一张当年最好笑的对话图乐呵两秒，甚至冲动地想发条消息问句“最近咋样”' },
+          { k: 'gpt', t: '觉得占手机存储且没有实际留存价值，简单归档或直接批量清理释放空间' },
+          { k: 'offline', t: '淡淡扫一眼就划走，不沉溺也不刻意删，眼前现实的生活比屏幕里的过去重要' }
+        ]},
+        { q: '刚到一个完全陌生的环境（新公司/新班级/新圈子），前三天你的状态是？', opts: [
+          { k: 'mimic', t: '飞速观察大家的说话节奏和潜规则，迅速切出一套合群人设，下班回家直接累瘫' },
+          { k: 'deepseek', t: '安静待在角落当观察者，默默摸清这里的人际结构和运行逻辑，绝不轻易站队' },
+          { k: 'carbon', t: '靠顺手递零食、聊附近哪家午饭好吃，用最自然的热乎劲很快和身边人混熟' },
+          { k: 'patch', t: '哪里不懂就现学现卖，出点小岔子也不慌，边踩坑边给自己打补丁适应环境' }
+        ]},
+        { q: '看电影或追剧看到一个极度催泪或极度狗血的桥段，你的真实反应是？', opts: [
+          { k: 'overflow', t: '纸巾直接用掉半包，哭到抽噎，看完半小时还沉浸在情绪里出不来' },
+          { k: 'claude', t: '不会大哭，但会被某句台词或某个镜头的光影击中，事后默默写一段走心短评' },
+          { k: 'glitch', t: '弹幕式疯狂吐槽“编剧精神状态还好吗”，顺手把主角的表情截成抽象表情包' },
+          { k: 'cruise', t: '平静看完，内心毫无波澜，甚至中途还能切出去回个消息、算一下明天几点起床' }
+        ]},
+        { q: '外卖等了整整一个小时，送来发现汤洒了一半、还少了一道菜，你会？', opts: [
+          { k: 'gpt', t: '第一时间拍照留证，条理清晰地联系客服说明缺失项并申请对应退款' },
+          { k: 'overflow', t: '饥饿叠加委屈，瞬间心态崩盘，看着洒出来的汤气得想骂人甚至有点想哭' },
+          { k: 'cruise', t: '叹口气觉得找客服扯皮太耗精力，把没洒的那半边默默吃掉算了' },
+          { k: 'carbon', t: '虽有点扫兴，但擦干净桌子热一下凑合吃，或者干脆下楼吃碗现煮热面补偿自己' }
+        ]},
+        { q: '你在群聊里发了一句话，结果冷场了足足十分钟没人接，你会？', opts: [
+          { k: 'mimic', t: '立刻反思是不是说错话太突兀了，赶紧找个台阶或发表情包把场子圆回来' },
+          { k: 'doubao', t: '压根没往心里去，过会儿自己顺手再抛个新话题或发个搞笑链接接着聊' },
+          { k: 'deepseek', t: '冷静分析群里的活跃时段和成员兴趣交集，得出“大家在忙/不感兴趣”后关闭窗口' },
+          { k: 'patch', t: '尴尬两秒后飞速撤回，或者补一句“哈哈发错群了/当我没说”，光速完成自救' }
+        ]},
+        { q: '深夜两点突然失眠睡不着，此刻你的大脑通常在运行什么程序？', opts: [
+          { k: 'ruins', t: '自动重播几年前做错的决定、某次没说出口的告别，越想越觉得胸口发闷' },
+          { k: 'glitch', t: '脑洞彻底脱缰，开始认真思考“如果外星人现在降临，我家猫能不能当外交官”' },
+          { k: 'claude', t: '借着夜色陷入细腻的思绪里，在备忘录写下几句天亮后可能又会删掉的文字' },
+          { k: 'offline', t: '拒绝精神内耗，把手机翻扣在床头闭眼放空、听会儿白噪音，等困意自然袭来' }
+        ]},
+        { q: '准备买一件单价偏高的物品（比如手机、耳机或大衣），你的决策过程是？', opts: [
+          { k: 'gpt', t: '列个参数对比表，横向比对性价比、售后和真实评测，选出综合得分最高的那款' },
+          { k: 'deepseek', t: '深究品牌溢价、核心硬件或面料的底层工艺与使用寿命，绝不被营销话术割韭菜' },
+          { k: 'glitch', t: '看了三天攻略看到头大，最后因为某个极其离谱的理由（比如配色顺眼）激情下单' },
+          { k: 'offline', t: '懒得在海量测评信息流里打转，差不多够用、去线下店摸着舒服就直接买了' }
+        ]},
+        { q: '过生日那天，你心里最期待收到哪种形式的祝福？', opts: [
+          { k: 'claude', t: '一段不用太长，但能看出对方字斟句酌、精准读懂你这一年辛苦的走心小作文' },
+          { k: 'doubao', t: '朋友热热闹闹的语音轰炸、沙雕 P 图，或者一句实在的“生日快乐，今晚搓一顿！”' },
+          { k: 'cruise', t: '简简单单四个字“生日快乐”就很好，太隆重反而觉得要挨个回复挺耗精力的' },
+          { k: 'ruins', t: '心里悄悄盼着某个早已疏远的人发来一句问候，哪怕明知道大概率等不到' }
+        ]},
+        { q: '期待了很久的周末露营或出游，出门前突然下起瓢泼大雨，你会？', opts: [
+          { k: 'patch', t: '立刻启动备用方案！把户外改成室内桌游、逛展或吃火锅，绝不让这趟出门白废' },
+          { k: 'overflow', t: '期待落空的一瞬间心情直接跌到谷底，整个人彻底蔫掉，委屈得想原地发脾气' },
+          { k: 'carbon', t: '反而觉得雨天很有烟火气，买杯热饮听雨声，顺便去吃顿滚烫的涮锅或热汤面' },
+          { k: 'mimic', t: '虽然自己也有点扫兴，但看同行朋友脸色不好，立刻打起精神活跃气氛安慰大家' }
+        ]},
+        { q: '当你累到极致、电量只剩 1% 时，朋友发消息问“今晚出来聚吗？”，你会？', opts: [
+          { k: 'offline', t: '假装没看见或直接关掉通知，等明天睡饱精力回血了再慢慢回' },
+          { k: 'mimic', t: '嘴上秒回“好呀没问题！”，硬撑着收拾出门营业，回到家直接瘫在床上起不来' },
+          { k: 'gpt', t: '礼貌清晰地婉拒：“今天工作超负荷需要补觉，今晚去不了，我们改约下周三如何？”' },
+          { k: 'overflow', t: '一边累得要命一边怕拒绝了让对方扫兴，内心疯狂拉扯纠结，委屈得直叹气' }
+        ]},
+        { q: '平时你和 AI（豆包、GPT、DeepSeek 等）对话时，最常怎么用它？', opts: [
+          { k: 'doubao', t: '当成 24 小时在线的赛博搭子，吐槽日常琐事、问晚饭吃啥、甚至让它哄我开心' },
+          { k: 'deepseek', t: '当成思维陪练，扔给它复杂问题看它一步步推导底层逻辑，顺便挑它推理的漏洞' },
+          { k: 'glitch', t: '发一些发疯文学或离谱脑洞调戏它，看它一本正经胡说八道的样子找乐子' },
+          { k: 'cruise', t: '纯粹当效率工具，写完文案、查完资料立刻关掉标签页，绝不和它多废话一句' }
+        ]},
+        { q: '走在下班或放学的路上，哪个瞬间最容易让你觉得“活着真不错”？', opts: [
+          { k: 'carbon', t: '闻到街角刚出锅的烤红薯香，抬头刚好撞见一整片橘粉色的晚霞' },
+          { k: 'claude', t: '耳机刚好切到一首贴合当下心境的歌，风吹树叶的节奏和心跳严丝合缝' },
+          { k: 'patch', t: '折腾了一整天的烂摊子终于在最后一刻惊险搞定，长舒一口气觉得“又挺过一天”' },
+          { k: 'ruins', t: '路过某个熟悉的老街景，虽然泛起一点淡淡的伤感，却觉得走过的每段路都作数' }
+        ]},
+        { q: '你的手机相册或电脑桌面，平时最接近下面哪种状态？', opts: [
+          { k: 'gpt', t: '文件夹按年份和用途分类得明明白白，壁纸干净利落，极度有条理' },
+          { k: 'patch', t: '桌面堆满“最终版”“绝对最终版”“改完下班版”，乱中有序，只有你自己找得到' },
+          { k: 'glitch', t: '存了上千张毫无用处但极其抽象的表情包和沙雕截图，每次清理都舍不得删' },
+          { k: 'ruins', t: '保留着几年前早该清理的旧聊天截图和废片，觉得删了那段记忆就彻底没了' }
+        ]},
+        { q: '需要向一个刚认识的新朋友介绍自己时，你通常倾向于？', opts: [
+          { k: 'mimic', t: '根据对方是什么类型的人实时微调自我介绍版本，确保第一印象稳妥讨喜' },
+          { k: 'carbon', t: '聊最实在的日常：爱吃什么菜、养没养宠物、周末爱去哪逛，很快就能聊热乎' },
+          { k: 'claude', t: '不会一下子交底，只透露几件带点个人审美趣味的小事，留一点慢慢体会的空间' },
+          { k: 'deepseek', t: '极简概括几个核心事实与边界，不喜欢无效寒暄，觉得真要了解得靠以后做事看' }
+        ]},
+        { q: '打开聊天软件看到满屏十几个小红点，你的第一反应是？', opts: [
+          { k: 'offline', t: '毫无焦虑，直接划过去甚至懒得点开，真有急事的人自然会打电话' },
+          { k: 'doubao', t: '眼睛一亮逐个点开看大家又发了什么热闹事，顺手挨个热情回复一圈' },
+          { k: 'overflow', t: '心跳莫名加速，生怕里面藏着坏消息或催命活，点开前先深呼吸做心理建设' },
+          { k: 'cruise', t: '扫一眼弹窗预览，挑必须回的用“好的/收到”快速清掉，剩下的继续挂着装死' }
+        ]},
+        { q: '在友情或亲密关系里，你最无法忍受对方哪一点？', opts: [
+          { k: 'gpt', t: '沟通全靠猜、情绪化翻旧账，明明能讲清楚的事非要无限拉扯消耗时间' },
+          { k: 'claude', t: '极其钝感、听不懂言外之意，把你小心翼翼递出去的真心当成矫情或理所当然' },
+          { k: 'offline', t: '夺命连环催、毫无边界感，要求你 24 小时秒回且必须共享全部精神空间' },
+          { k: 'carbon', t: '太端着、太精明、说话像公关通稿，相处起来完全感受不到一点真情和烟火气' }
+        ]},
+        { q: '面对突然砸下来的人生低谷或棘手变故，你熬过去的方式更接近？', opts: [
+          { k: 'deepseek', t: '把自己关起来彻底复盘拆解，想透底层原因和下一步路径，靠清醒把自己拉出泥潭' },
+          { k: 'overflow', t: '先痛痛快快大哭几场、找信任的人倾诉把情绪排空，哭完洗把脸再慢慢恢复' },
+          { k: 'patch', t: '顾不上想太远，先把眼下的饭吃上、活干完、窟窿堵上，一天一天缝缝补补熬过去' },
+          { k: 'cruise', t: '开启情绪休眠的省电模式，降低所有期待与消耗，像冬眠一样安静等低潮过去' }
+        ]},
+        { q: '热闹的聚会散场后，独自打车或坐地铁回家的路上，你通常是？', opts: [
+          { k: 'mimic', t: '刚上车笑容就瞬间收起来，靠在窗边一句话不想说，大脑疯狂发出“社交没电”警报' },
+          { k: 'doubao', t: '兴致还没褪去，在聚会小群里狂发刚才拍的合照和糗事，把快乐延续到进家门' },
+          { k: 'glitch', t: '精神突然二次亢奋，在群里发一些离谱的深夜胡话，或跟着耳机里的歌乱晃' },
+          { k: 'ruins', t: '热闹退去后心里反而空落落的，看着窗外飞逝的路灯，突然想起以前也这样散场过的人' }
+        ]},
+        { q: '如果把此刻的你比作一台正在运行的设备，哪句系统提示最戳中你？', opts: [
+          { multi: { gpt: 1, deepseek: 1, cruise: 1 }, t: '「系统运行稳定，逻辑自洽，已开启低功耗防御模式」' },
+          { multi: { doubao: 1, claude: 1, mimic: 1 }, t: '「高情商交互模块在线，努力接住世界，但需要定期独处充电」' },
+          { multi: { glitch: 1, offline: 1, patch: 1 }, t: '「检测到轻微乱码与断网倾向，但靠胶带和抽象精神照常运转中」' },
+          { multi: { overflow: 1, ruins: 1, carbon: 1 }, t: '「核心温度偏高，带着旧划痕和滚烫的情绪，热烈地活在人间」' }
+        ]}
+      ];
+
+      /* =========================================================
+         三、状态与工具函数（含沙盒内存降级存储）
+      ========================================================= */
+      const HKEY = 'weiren_test_history_v2';
+      let memHistory = [];
+
+      const state = {
+        idx: 0,
+        answers: new Array(QS.length).fill(null),
+        advanceTimer: null,
+        quizStartTime: 0,
+        currentResult: null,
+        posterDataUrl: null
+      };
+
+      const $ = (sel) => document.querySelector(sel);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('#toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        const r = (n >> 16) & 255;
+        const g = (n >> 8) & 255;
+        const b = n & 255;
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+      }
+
+      function formatDate(ts) {
+        const d = new Date(ts);
+        const p = (n) => String(n).padStart(2, '0');
+        return p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+      }
+
+      function loadHistory() {
+        try {
+          const raw = window.localStorage.getItem(HKEY);
+          if (!raw) return memHistory.slice();
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            memHistory = arr;
+            return arr;
+          }
+          return [];
+        } catch (e) {
+          return memHistory.slice();
+        }
+      }
+
+      function saveHistory(rec) {
+        const list = loadHistory();
+        list.unshift(rec);
+        if (list.length > 30) list.length = 30;
+        memHistory = list;
+        try {
+          window.localStorage.setItem(HKEY, JSON.stringify(list));
+        } catch (e) {
+          /* 沙盒环境降级为内存保存 */
+        }
+      }
+
+      function clearHistoryStorage() {
+        memHistory = [];
+        try {
+          window.localStorage.removeItem(HKEY);
+        } catch (e) {}
+      }
+
+      /* 离线二维码 SVG 占位（当本地未放置图片文件时优雅显示） */
+      function buildQrFallbackSvg(label, filename) {
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">' +
+          '<rect width="240" height="240" fill="#FAFAFA"/>' +
+          '<rect x="16" y="16" width="208" height="208" fill="none" stroke="#DCDCDC" stroke-dasharray="4 4"/>' +
+          '<text x="120" y="110" text-anchor="middle" fill="#666666" font-family="serif" font-size="16">' + label + '</text>' +
+          '<text x="120" y="138" text-anchor="middle" fill="#999999" font-family="serif" font-size="12">' + filename + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function setupQrFallbacks() {
+        document.querySelectorAll('.reward-img').forEach((img) => {
+          img.addEventListener('error', function onErr() {
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = '1';
+            const isAlipay = img.dataset.fallback === 'alipay';
+            img.src = buildQrFallbackSvg(isAlipay ? '支付宝收款码' : '微信赞赏码', isAlipay ? '20778.jpg' : '20776.png');
+          });
+        });
+      }
+
+      /* 全局水波纹 + 轻震动反馈 */
+      function bindRippleFeedback() {
+        document.addEventListener('pointerdown', (e) => {
+          const target = e.target.closest('.interactive');
+          if (!target || target.disabled) return;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(8); } catch (err) {}
+          }
+          const rect = target.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const dot = document.createElement('span');
+          const isDark = target.classList.contains('btn-primary');
+          dot.className = 'ripple-dot' + (isDark ? ' light' : '');
+          dot.style.width = size + 'px';
+          dot.style.height = size + 'px';
+          dot.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          dot.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          target.appendChild(dot);
+          setTimeout(() => dot.remove(), 580);
+        });
+      }
+
+      /* =========================================================
+         四、视图切换与弹窗控制
+      ========================================================= */
+      function cancelPendingAdvance() {
+        if (state.advanceTimer !== null) {
+          clearTimeout(state.advanceTimer);
+          state.advanceTimer = null;
+        }
+      }
+
+      function showScreen(id) {
+        cancelPendingAdvance();
+        document.querySelectorAll('.screen').forEach((s) => s.classList.remove('on'));
+        const target = $('#' + id);
+        if (target) target.classList.add('on');
+        document.body.classList.toggle('on-result', id === 'screen-result');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function setModalOpen(sel, open) {
+        const modal = $(sel);
+        if (!modal) return;
+        modal.classList.toggle('on', open);
+        const anyOpen = !!document.querySelector('.modal-backdrop.on');
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+      }
+
+      function openDimModal(key) {
+        const d = DIMS[key];
+        if (!d) return;
+        $('#dimModalDot').style.backgroundColor = d.color;
+        $('#dimModalName').textContent = d.name;
+        $('#dimModalEn').textContent = d.en;
+        $('#dimModalTag').textContent = d.tag;
+        $('#dimModalTag').style.borderLeftColor = d.color;
+        $('#dimModalDesc').textContent = d.desc;
+        setModalOpen('#dimModal', true);
+      }
+
+      function closeRewardPanel(btnSel, panelSel) {
+        const btn = $(btnSel);
+        const panel = $(panelSel);
+        if (!btn || !panel) return;
+        btn.setAttribute('aria-expanded', 'false');
+        panel.classList.remove('open');
+        panel.setAttribute('aria-hidden', 'true');
+      }
+
+      function closeAllRewardPanels() {
+        closeRewardPanel('#introRewardToggleBtn', '#introRewardPanel');
+        closeRewardPanel('#rewardToggleBtn', '#rewardPanel');
+      }
+
+      function toggleRewardPanel(btnSel, panelSel) {
+        const btn = $(btnSel);
+        const panel = $(panelSel);
+        if (!btn || !panel) return;
+        const isOpen = panel.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+        panel.setAttribute('aria-hidden', String(!isOpen));
+        if (isOpen) {
+          setTimeout(() => {
+            try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+          }, 180);
+        }
+      }
+
+      /* =========================================================
+         五、构建封面十二维度图谱 & 历史入口
+      ========================================================= */
+      function buildStageList() {
+        const container = $('#stageList');
+        if (!container) return;
+        container.innerHTML = '';
+
+        STAGES.forEach((stage) => {
+          const block = document.createElement('div');
+          block.className = 'stage-block';
+
+          const header = document.createElement('div');
+          header.className = 'stage-header';
+          header.innerHTML =
+            '<span class="stage-name">' + stage.title + '</span>' +
+            '<span class="stage-desc">' + stage.sub + '</span>';
+
+          const grid = document.createElement('div');
+          grid.className = 'dim-grid';
+
+          stage.keys.forEach((k) => {
+            const d = DIMS[k];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dim-chip interactive';
+            btn.innerHTML =
+              '<span class="dim-dot" style="background:' + d.color + '"></span>' +
+              '<span class="dim-chip-text">' +
+                '<span class="dim-chip-name">' + d.name + '</span>' +
+                '<span class="dim-chip-tag">' + d.tag + '</span>' +
+              '</span>' +
+              '<span class="dim-chip-arrow" aria-hidden="true">›</span>';
+            btn.addEventListener('click', () => openDimModal(k));
+            grid.appendChild(btn);
+          });
+
+          block.appendChild(header);
+          block.appendChild(grid);
+          container.appendChild(block);
+        });
+      }
+
+      function refreshIntroHistoryEntry() {
+        const wrap = $('#introHistWrap');
+        if (!wrap) return;
+        const h = loadHistory();
+        if (!h.length) {
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML =
+          '<button id="introHistBtn" type="button" class="btn-text interactive">查看过往结果（' + h.length + ' 次）</button>';
+        const btn = $('#introHistBtn');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            renderHistory();
+            showScreen('screen-history');
+          });
+        }
+      }
+
+      /* =========================================================
+         六、答题流程与静默计时
+      ========================================================= */
+      const LETTERS = ['A', 'B', 'C', 'D'];
+
+      function startQuiz() {
+        cancelPendingAdvance();
+        closeAllRewardPanels();
+        setModalOpen('#speedBadgeModal', false);
+        state.idx = 0;
+        state.answers = new Array(QS.length).fill(null);
+        state.quizStartTime = Date.now();
+        renderQuestion();
+        showScreen('screen-quiz');
+      }
+
+      function renderQuestion() {
+        const cur = QS[state.idx];
+        const sel = state.answers[state.idx];
+
+        const stage = $('#qStage');
+        if (stage) {
+          stage.style.animation = 'none';
+          void stage.offsetWidth;
+          stage.style.animation = '';
+        }
+
+        $('#qIndex').textContent = 'QUESTION ' + String(state.idx + 1).padStart(2, '0');
+        $('#qTitle').textContent = cur.q;
+        $('#quizCount').textContent = (state.idx + 1) + ' / ' + QS.length;
+
+        const optsBox = $('#optsList');
+        optsBox.innerHTML = '';
+        cur.opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'opt-btn interactive' + (sel === i ? ' selected' : '');
+          btn.innerHTML =
+            '<span class="opt-letter">' + LETTERS[i] + '</span>' +
+            '<span class="opt-copy">' + opt.t + '</span>';
+          btn.addEventListener('click', () => chooseOption(i));
+          optsBox.appendChild(btn);
+        });
+
+        updateQuizProgress();
+        $('#prevBtn').disabled = state.idx === 0;
+        $('#nextBtn').disabled = sel === null;
+        $('#nextBtn').textContent = state.idx === QS.length - 1 ? '查看报告' : '下一题';
+      }
+
+      function updateQuizProgress() {
+        const done = state.answers.filter((a) => a !== null).length;
+        const pct = Math.round((done / QS.length) * 100);
+        $('#quizBar').style.width = pct + '%';
+        $('#quizPct').textContent = pct + '%';
+      }
+
+      function chooseOption(optIdx) {
+        cancelPendingAdvance();
+        state.answers[state.idx] = optIdx;
+        document.querySelectorAll('#optsList .opt-btn').forEach((el, k) => {
+          el.classList.toggle('selected', k === optIdx);
+        });
+        $('#nextBtn').disabled = false;
+        updateQuizProgress();
+
+        const currentIdx = state.idx;
+        state.advanceTimer = setTimeout(() => {
+          state.advanceTimer = null;
+          if (!$('#screen-quiz').classList.contains('on')) return;
+          if (state.idx !== currentIdx) return;
+
+          if (state.idx < QS.length - 1) {
+            state.idx++;
+            renderQuestion();
+          } else {
+            submitQuiz();
+          }
+        }, 210);
+      }
+
+      /* =========================================================
+         七、计分算法与结果渲染
+      ========================================================= */
+      function computeResult() {
+        const score = {};
+        ORDER.forEach((k) => { score[k] = 0; });
+
+        state.answers.forEach((ai, qi) => {
+          const opt = QS[qi].opts[ai];
+          if (opt.multi) {
+            Object.keys(opt.multi).forEach((t) => {
+              score[t] += opt.multi[t];
+            });
+          } else {
+            score[opt.k] += BASE;
+            const sp = SPILL[opt.k] || {};
+            Object.keys(sp).forEach((t) => {
+              score[t] += sp[t];
+            });
+          }
+        });
+
+        const total = ORDER.reduce((sum, k) => sum + score[k], 0);
+        const exactPct = {};
+        ORDER.forEach((k) => {
+          exactPct[k] = total > 0 ? (score[k] / total) * 100 : 0;
+        });
+
+        /* 最大余数法取整，确保 12 维之和严格等于 100% */
+        const pcts = {};
+        ORDER.forEach((k) => { pcts[k] = Math.floor(exactPct[k]); });
+        const rest = 100 - ORDER.reduce((sum, k) => sum + pcts[k], 0);
+        ORDER.slice()
+          .sort((a, b) => (exactPct[b] - Math.floor(exactPct[b])) - (exactPct[a] - Math.floor(exactPct[a])))
+          .slice(0, Math.max(0, rest))
+          .forEach((k) => { pcts[k] += 1; });
+
+        /* 按精确得分降序排列，若同分按取整占比与原序排 */
+        const ranked = ORDER.slice().sort((a, b) => {
+          if (pcts[b] !== pcts[a]) return pcts[b] - pcts[a];
+          return exactPct[b] - exactPct[a];
+        });
+
+        /* 活人感总浓度计算 */
+        const humanRaw = ORDER.reduce((sum, k) => sum + (exactPct[k] / 100) * HUMAN_WEIGHT[k], 0);
+        const humanPct = Math.max(5, Math.min(98, Math.round(humanRaw)));
+        const aiPct = 100 - humanPct;
+
+        /* 12 维加权配对计算 */
+        const compatList = ORDER.map((k) => ({
+          k: k,
+          s: ORDER.reduce((acc, i) => acc + (exactPct[i] / 100) * getCompat(i, k), 0)
+        }));
+        const best = compatList.slice().sort((a, b) => b.s - a.s)[0];
+        const worst = compatList.slice().sort((a, b) => a.s - b.s)[0];
+
+        return {
+          t: Date.now(),
+          pcts: pcts,
+          ranked: ranked,
+          humanPct: humanPct,
+          aiPct: aiPct,
+          best: best,
+          worst: worst
+        };
+      }
+
+      function submitQuiz() {
+        cancelPendingAdvance();
+        const missIdx = state.answers.indexOf(null);
+        if (missIdx !== -1) {
+          state.idx = missIdx;
+          renderQuestion();
+          showToast('第 ' + (missIdx + 1) + ' 题尚未作答，已为你定位');
+          return;
+        }
+
+        const elapsedMs = state.quizStartTime ? (Date.now() - state.quizStartTime) : Infinity;
+        state.quizStartTime = 0;
+
+        const rec = computeResult();
+        state.currentResult = rec;
+        saveHistory(rec);
+        refreshIntroHistoryEntry();
+        renderResult(rec, false);
+        showScreen('screen-result');
+
+        /* 静默计时不超过 25 秒，进入结果页时弹出「答题小王者」成就卡片 */
+        if (elapsedMs <= 25000) {
+          setTimeout(() => {
+            if ($('#screen-result').classList.contains('on')) {
+              setModalOpen('#speedBadgeModal', true);
+            }
+          }, 320);
+        }
+      }
+
+      function renderResult(rec, fromHistory) {
+        state.currentResult = rec;
+        const pcts = rec.pcts;
+        const ranked = rec.ranked;
+        const k1 = ranked[0], k2 = ranked[1], k3 = ranked[2];
+        const d1 = DIMS[k1], d2 = DIMS[k2], d3 = DIMS[k3];
+
+        $('#resBackHistWrap').hidden = !fromHistory;
+        closeAllRewardPanels();
+
+        document.body.style.setProperty('--r-theme', d1.color);
+        document.body.style.setProperty('--r-wash', hexToRgba(d1.color, 0.06));
+        document.body.style.setProperty('--r-wash-2', hexToRgba(d1.color, 0.018));
+
+        /* 活人感总浓度 */
+        $('#densityHumanTxt').textContent = rec.humanPct + '% 真人';
+        $('#densityAiTxt').textContent = rec.aiPct + '% 伪人 / AI';
+        $('#densityVerdict').textContent = getDensityVerdict(rec.humanPct);
+        const fill = $('#densityFill');
+        fill.style.width = '0%';
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            fill.style.width = rec.humanPct + '%';
+          });
+        });
+
+        /* 主人格 Hero */
+        $('#resHero').innerHTML =
+          '<div class="res-kicker">PRIMARY PERSONA · 主人格</div>' +
+          '<div class="res-hero-main">' +
+            '<h2 class="res-hero-title">' + d1.name + '</h2>' +
+            '<span class="res-hero-pct">' + pcts[k1] + '%</span>' +
+          '</div>' +
+          '<p class="res-hero-tag">' + d1.tag + '　·　' + d1.en + '</p>' +
+          '<div class="res-aux-list">' +
+            '<span class="res-aux-pill"><b>辅一</b>' + d2.name + ' ' + pcts[k2] + '%</span>' +
+            '<span class="res-aux-pill"><b>辅二</b>' + d3.name + ' ' + pcts[k3] + '%</span>' +
+          '</div>';
+
+        /* Top 3 解读卡片 */
+        $('#resTopCards').innerHTML = [k1, k2, k3].map((k, i) => {
+          const d = DIMS[k];
+          const label = i === 0 ? '主人格' : (i === 1 ? '辅人格一' : '辅人格二');
+          return (
+            '<div class="top-card">' +
+              '<div class="top-card-head">' +
+                '<span class="dim-dot" style="background:' + d.color + '"></span>' +
+                '<span class="top-card-name">' + d.name + '</span>' +
+                '<span class="top-card-role">' + label + ' · ' + pcts[k] + '%</span>' +
+              '</div>' +
+              '<p>' + d.desc + '</p>' +
+            '</div>'
+          );
+        }).join('');
+
+        /* 十二维占比手风琴 */
+        $('#resBars').innerHTML = ranked.map((k) => {
+          const d = DIMS[k];
+          return (
+            '<div class="bar-row" role="button" tabindex="0">' +
+              '<div class="bar-row-top">' +
+                '<span class="bar-row-name">' + d.name + '</span>' +
+                '<span class="bar-row-en">' + d.en + '</span>' +
+                '<span class="bar-row-pct">' + pcts[k] + '%<span class="bar-chevron" aria-hidden="true">▾</span></span>' +
+              '</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pcts[k] + '%;background:' + d.color + '"></div></div>' +
+              '<div class="bar-more"><div class="bar-more-inner">' + d.desc + '</div></div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.querySelectorAll('#resBars .bar-row').forEach((row) => {
+          const toggle = () => row.classList.toggle('open');
+          row.addEventListener('click', toggle);
+          row.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggle();
+            }
+          });
+        });
+
+        /* 综合解读 */
+        $('#resCombo').innerHTML =
+          '<p>在面对世界的日常切片里，你最常以「' + d1.name + '」的姿态应对外界，底层却暗藏着「' + d2.name + '」的余温。前者决定了别人眼中你的运行逻辑，后者决定了独处时你的真实频率。</p>' +
+          '<p>' + d1.tag + '；' + d2.tag + '。当这两种特质叠合在一起，你既能在必要时切回秩序与自保，也会在某个措手不及的瞬间，露出最藏不住的血肉破绽。</p>' +
+          '<p>核心构成：' + d1.name + ' ' + pcts[k1] + '%　/　' + d2.name + ' ' + pcts[k2] + '%　/　' + d3.name + ' ' + pcts[k3] + '%。</p>';
+
+        /* 配对参考 */
+        const bestD = DIMS[rec.best.k];
+        const worstD = DIMS[rec.worst.k];
+        const bestPct = Math.round(rec.best.s * 100);
+        const worstPct = Math.round(rec.worst.s * 100);
+
+        $('#resPairs').innerHTML = [
+          { lab: 'BEST MATCH · 最适配', d: bestD, pct: bestPct, s: rec.best.s },
+          { lab: 'HARD FRICTION · 最难磨合', d: worstD, pct: worstPct, s: rec.worst.s }
+        ].map((item) => (
+          '<div class="pair-card">' +
+            '<div class="pair-lab">' + item.lab + '</div>' +
+            '<div class="pair-head">' +
+              '<span class="dim-dot" style="background:' + item.d.color + '"></span>' +
+              '<span class="pair-name">' + item.d.name + '</span>' +
+              '<span class="pair-score">' + item.pct + '%</span>' +
+            '</div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + item.pct + '%;background:' + item.d.color + '"></div></div>' +
+            '<p>' + getBandText(item.s) + '</p>' +
+          '</div>'
+        )).join('');
+      }
+
+      /* =========================================================
+         八、历史记录渲染
+      ========================================================= */
+      function renderHistory() {
+        const list = loadHistory();
+        $('#histCount').textContent = list.length + ' 条';
+        const box = $('#histList');
+        if (!box) return;
+
+        if (!list.length) {
+          box.innerHTML = '<div class="hist-empty">还没有过往记录。<br>完成一次测试后，报告会自动保存在这里。</div>';
+          return;
+        }
+
+        box.innerHTML = list.map((rec, i) => {
+          const topKey = rec.ranked[0];
+          const topD = DIMS[topKey] || DIMS.gpt;
+          const k2 = rec.ranked[1];
+          const d2 = DIMS[k2] || DIMS.doubao;
+          return (
+            '<button type="button" class="hist-item interactive" data-idx="' + i + '">' +
+              '<div class="hist-item-left">' +
+                '<div class="hist-item-top">' +
+                  '<span class="dim-dot" style="background:' + topD.color + '"></span>' +
+                  '<span class="hist-item-name">' + topD.name + ' ' + rec.pcts[topKey] + '%</span>' +
+                '</div>' +
+                '<span class="hist-item-meta">辅人格：' + d2.name + ' ' + rec.pcts[k2] + '%</span>' +
+              '</div>' +
+              '<div class="hist-item-right">' +
+                '<span class="hist-item-date">' + formatDate(rec.t) + '</span>' +
+                '<span class="hist-item-human">' + rec.humanPct + '% 真人</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        box.querySelectorAll('.hist-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const curList = loadHistory();
+            const rec = curList[idx];
+            if (!rec) {
+              showToast('该条记录不存在');
+              return;
+            }
+            renderResult(rec, true);
+            showScreen('screen-result');
+          });
+        });
+      }
+
+      /* =========================================================
+         九、复制文字与原生 Canvas 2 倍高清宋体海报
+      ========================================================= */
+      function copyResultText() {
+        const rec = state.currentResult;
+        if (!rec) return;
+        const [k1, k2, k3] = rec.ranked;
+        const text =
+          '【伪人测试 · 浓度报告】\n' +
+          '活人感总浓度：' + rec.humanPct + '% 真人 / ' + rec.aiPct + '% 伪人\n' +
+          '主人格：' + DIMS[k1].name + '（' + rec.pcts[k1] + '%）— ' + DIMS[k1].tag + '\n' +
+          '辅人格：' + DIMS[k2].name + ' ' + rec.pcts[k2] + '% ｜ ' + DIMS[k3].name + ' ' + rec.pcts[k3] + '%\n' +
+          '最适配：' + DIMS[rec.best.k].name + ' ' + Math.round(rec.best.s * 100) + '%\n' +
+          '最难磨合：' + DIMS[rec.worst.k].name + ' ' + Math.round(rec.worst.s * 100) + '%';
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('已复制到剪贴板'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(ok ? '已复制到剪贴板' : '复制失败，请手动截图分享');
+        } catch (e) {
+          showToast('复制失败，请手动截图分享');
+        }
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function generatePosterDataUrl(rec) {
+        const W = 750;
+        const H = 1260;
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        const [k1, k2, k3] = rec.ranked;
+        const d1 = DIMS[k1], d2 = DIMS[k2], d3 = DIMS[k3];
+        const font = '"Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif';
+
+        /* 纯白底 + 顶部微光 */
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        const grad = ctx.createLinearGradient(0, 0, 0, 360);
+        grad.addColorStop(0, hexToRgba(d1.color, 0.08));
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, 360);
+
+        /* 建筑感内框与四角刻度 */
+        ctx.strokeStyle = 'rgba(26,26,26,0.08)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+
+        const ticks = [
+          [28, 28, 1, 1], [W - 28, 28, -1, 1],
+          [28, H - 28, 1, -1], [W - 28, H - 28, -1, -1]
+        ];
+        ctx.strokeStyle = 'rgba(26,26,26,0.38)';
+        ticks.forEach(([x, y, dx, dy]) => {
+          ctx.beginPath();
+          ctx.moveTo(x, y + dy * 12);
+          ctx.lineTo(x, y);
+          ctx.lineTo(x + dx * 12, y);
+          ctx.stroke();
+        });
+
+        /* 顶部标题 */
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '500 32px ' + font;
+        ctx.fillText('伪 人 测 试 · 浓 度 报 告', W / 2, 108);
+
+        ctx.strokeStyle = '#EBEBEB';
+        ctx.beginPath();
+        ctx.moveTo(72, 138);
+        ctx.lineTo(W - 72, 138);
+        ctx.stroke();
+
+        /* 活人感总浓度 */
+        ctx.fillStyle = '#4A4A4A';
+        ctx.font = '400 22px ' + font;
+        ctx.fillText('活 人 感 总 浓 度', W / 2, 194);
+
+        const barX = 76, barY = 220, barW = W - 152, barH = 12;
+        drawRoundedRect(ctx, barX, barY, barW, barH, 6);
+        ctx.fillStyle = '#E8E8E8';
+        ctx.fill();
+
+        const fillW = Math.max(12, barW * (rec.humanPct / 100));
+        drawRoundedRect(ctx, barX, barY, fillW, barH, 6);
+        ctx.fillStyle = d1.color;
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '500 22px ' + font;
+        ctx.fillText(rec.humanPct + '% 真人', barX, 266);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#7D7D7D';
+        ctx.fillText(rec.aiPct + '% 伪人 / AI', barX + barW, 266);
+
+        ctx.strokeStyle = '#EBEBEB';
+        ctx.beginPath();
+        ctx.moveTo(72, 306);
+        ctx.lineTo(W - 72, 306);
+        ctx.stroke();
+
+        /* 主人格大标题（自适应长名称字号） */
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#999999';
+        ctx.font = '400 17px ' + font;
+        ctx.fillText('PRIMARY PERSONA · 主人格', W / 2, 360);
+
+        const mainTitle = d1.name + '  ' + rec.pcts[k1] + '%';
+        let titleSize = 46;
+        ctx.font = '600 ' + titleSize + 'px ' + font;
+        while (ctx.measureText(mainTitle).width > W - 130 && titleSize > 28) {
+          titleSize -= 2;
+          ctx.font = '600 ' + titleSize + 'px ' + font;
+        }
+        ctx.fillStyle = '#1A1A1A';
+        ctx.fillText(mainTitle, W / 2, 424);
+
+        ctx.fillStyle = '#666666';
+        ctx.font = '400 22px ' + font;
+        ctx.fillText(d1.tag, W / 2, 468);
+
+        /* 辅人格双行胶囊 */
+        const pills = [
+          '辅一 · ' + d2.name + ' ' + rec.pcts[k2] + '%',
+          '辅二 · ' + d3.name + ' ' + rec.pcts[k3] + '%'
+        ];
+        ctx.font = '400 19px ' + font;
+        pills.forEach((txt, idx) => {
+          const tw = ctx.measureText(txt).width + 44;
+          const py = 500 + idx * 48;
+          drawRoundedRect(ctx, W / 2 - tw / 2, py, tw, 36, 18);
+          ctx.fillStyle = '#F4F3F1';
+          ctx.fill();
+          ctx.fillStyle = '#3A3A3A';
+          ctx.fillText(txt, W / 2, py + 25);
+        });
+
+        ctx.strokeStyle = '#EBEBEB';
+        ctx.beginPath();
+        ctx.moveTo(72, 622);
+        ctx.lineTo(W - 72, 622);
+        ctx.stroke();
+
+        /* 前五维度条形图 */
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '500 22px ' + font;
+        ctx.fillText('核 心 维 度 占 比', W / 2, 672);
+
+        rec.ranked.slice(0, 5).forEach((k, i) => {
+          const d = DIMS[k];
+          const pct = rec.pcts[k];
+          const y = 724 + i * 62;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#1A1A1A';
+          ctx.font = '400 21px ' + font;
+          ctx.fillText(d.name, barX, y);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#4A4A4A';
+          ctx.fillText(pct + '%', barX + barW, y);
+
+          drawRoundedRect(ctx, barX, y + 14, barW, 6, 3);
+          ctx.fillStyle = '#EEEEEE';
+          ctx.fill();
+
+          const w = Math.max(6, barW * (pct / 100));
+          drawRoundedRect(ctx, barX, y + 14, w, 6, 3);
+          ctx.fillStyle = d.color;
+          ctx.fill();
+        });
+
+        ctx.strokeStyle = '#EBEBEB';
+        ctx.beginPath();
+        ctx.moveTo(72, 1044);
+        ctx.lineTo(W - 72, 1044);
+        ctx.stroke();
+
+        /* 配对参考 */
+        const bestD = DIMS[rec.best.k];
+        const worstD = DIMS[rec.worst.k];
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#8A8A8A';
+        ctx.font = '400 17px ' + font;
+        ctx.fillText('最适配 · ' + Math.round(rec.best.s * 100) + '%', barX, 1094);
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '500 22px ' + font;
+        ctx.fillText(bestD.name, barX, 1128);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#8A8A8A';
+        ctx.font = '400 17px ' + font;
+        ctx.fillText('最难磨合 · ' + Math.round(rec.worst.s * 100) + '%', barX + barW, 1094);
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '500 22px ' + font;
+        ctx.fillText(worstD.name, barX + barW, 1128);
+
+        /* 底部页脚 */
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#A6A6A6';
+        ctx.font = '400 16px ' + font;
+        ctx.fillText('伪人测试 · 仅供娱乐', W / 2, 1200);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function triggerDownloadPoster(dataUrl) {
+        try {
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = '伪人测试报告.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (e) {}
+      }
+
+      function openPosterPreview() {
+        const rec = state.currentResult;
+        if (!rec) return;
+        const dataUrl = generatePosterDataUrl(rec);
+        state.posterDataUrl = dataUrl;
+        $('#posterImg').src = dataUrl;
+        setModalOpen('#posterModal', true);
+        triggerDownloadPoster(dataUrl);
+      }
+
+      /* =========================================================
+         十、事件绑定与启动
+      ========================================================= */
+      function goHome() {
+        cancelPendingAdvance();
+        closeAllRewardPanels();
+        refreshIntroHistoryEntry();
+        showScreen('screen-intro');
+      }
+
+      function bindSafe(sel, eventName, handler) {
+        const el = $(sel);
+        if (el) el.addEventListener(eventName, handler);
+      }
+
+      function initEvents() {
+        bindSafe('#heroStartBtn', 'click', startQuiz);
+        bindSafe('#footerStartBtn', 'click', startQuiz);
+        bindSafe('#scrollDownBtn', 'click', () => {
+          const anchor = $('#dimsAnchor');
+          if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        bindSafe('#introRewardToggleBtn', 'click', () => {
+          toggleRewardPanel('#introRewardToggleBtn', '#introRewardPanel');
+        });
+        bindSafe('#rewardToggleBtn', 'click', () => {
+          toggleRewardPanel('#rewardToggleBtn', '#rewardPanel');
+        });
+
+        bindSafe('#quizBrandBtn', 'click', goHome);
+        bindSafe('#resBrandBtn', 'click', goHome);
+        bindSafe('#histBrandBtn', 'click', goHome);
+
+        bindSafe('#prevBtn', 'click', () => {
+          cancelPendingAdvance();
+          if (state.idx > 0) {
+            state.idx--;
+            renderQuestion();
+          }
+        });
+
+        bindSafe('#nextBtn', 'click', () => {
+          cancelPendingAdvance();
+          if (state.answers[state.idx] === null) {
+            showToast('请先选择一个更贴近你的选项');
+            return;
+          }
+          if (state.idx < QS.length - 1) {
+            state.idx++;
+            renderQuestion();
+          } else {
+            submitQuiz();
+          }
+        });
+
+        bindSafe('#resBackHistBtn', 'click', () => {
+          renderHistory();
+          showScreen('screen-history');
+        });
+        bindSafe('#resHistBtn', 'click', () => {
+          renderHistory();
+          showScreen('screen-history');
+        });
+        bindSafe('#resRetestBtn', 'click', startQuiz);
+        bindSafe('#resCopyBtn', 'click', copyResultText);
+        bindSafe('#resPosterBtn', 'click', openPosterPreview);
+
+        bindSafe('#histBackCoverBtn', 'click', goHome);
+        bindSafe('#histRetestBtn', 'click', startQuiz);
+        bindSafe('#clearHistBtn', 'click', () => {
+          if (!loadHistory().length) {
+            showToast('当前没有可清空的记录');
+            return;
+          }
+          setModalOpen('#confirmModal', true);
+        });
+
+        bindSafe('#confirmCancelBtn', 'click', () => setModalOpen('#confirmModal', false));
+        bindSafe('#confirmOkBtn', 'click', () => {
+          clearHistoryStorage();
+          setModalOpen('#confirmModal', false);
+          renderHistory();
+          refreshIntroHistoryEntry();
+          showToast('过往记录已清空');
+        });
+
+        bindSafe('#dimModalClose', 'click', () => setModalOpen('#dimModal', false));
+        bindSafe('#posterModalClose', 'click', () => setModalOpen('#posterModal', false));
+        bindSafe('#posterDownloadAgainBtn', 'click', () => {
+          if (state.posterDataUrl) {
+            triggerDownloadPoster(state.posterDataUrl);
+            showToast('已发起高清 PNG 下载');
+          }
+        });
+
+        bindSafe('#speedBadgeClose', 'click', () => setModalOpen('#speedBadgeModal', false));
+        bindSafe('#speedBadgeOkBtn', 'click', () => setModalOpen('#speedBadgeModal', false));
+
+        ['#dimModal', '#confirmModal', '#posterModal', '#speedBadgeModal'].forEach((sel) => {
+          bindSafe(sel, 'click', (e) => {
+            if (e.target === $(sel)) setModalOpen(sel, false);
+          });
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          ['#speedBadgeModal', '#posterModal', '#confirmModal', '#dimModal'].forEach((sel) => {
+            const el = $(sel);
+            if (el && el.classList.contains('on')) setModalOpen(sel, false);
+          });
+        });
+      }
+
+      /* 启动初始化 */
+      buildStageList();
+      setupQrFallbacks();
+      bindRippleFeedback();
+      initEvents();
+      refreshIntroHistoryEntry();
+    })();
+  </script>
+</body>
+</html>
