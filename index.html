@@ -785,6 +785,26 @@ var _hmt = _hmt || [];
       line-height: 1.8;
     }
 
+    .site-copyright {
+      margin: 24px 0 0;
+      font-family: "IBM Plex Mono", var(--font-song);
+      font-size: 11px;
+      color: var(--ink-4);
+      opacity: 0.85;
+      letter-spacing: 0.1em;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    .intro-footer .site-copyright {
+      margin-top: 10px;
+    }
+
+    .quiz-body .site-copyright,
+    .history-body .site-copyright {
+      margin-top: 44px;
+    }
+
     /* =========================================================
        三、极简折叠打赏区（首页底部 & 结果页底部共用）
     ========================================================= */
@@ -905,7 +925,7 @@ var _hmt = _hmt || [];
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       --sq-stroke: var(--line);
-      background-color: #FFFFFF;
+      background-color: var(--bg-paper);
       padding: 6px;
       display: flex;
       align-items: center;
@@ -926,17 +946,17 @@ var _hmt = _hmt || [];
     }
 
     /* =========================================================
-       四、极简毛玻璃吸顶顶栏（答题 / 结果 / 历史页共用）
+       四、毛玻璃吸顶顶部栏（答题 / 结果 / 历史页共用）
     ========================================================= */
     .sub-topbar {
       position: sticky;
       top: 0;
-      z-index: 25;
+      z-index: 20;
       width: 100%;
       background-color: rgba(249, 248, 245, 0.82);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(24, 24, 23, 0.065);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
 
     .sub-topbar-inner {
@@ -964,14 +984,15 @@ var _hmt = _hmt || [];
 
     .topbar-meta {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 400;
       color: var(--ink-3);
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       font-variant-numeric: tabular-nums;
     }
 
     /* =========================================================
-       五、答题视图（选项交错入场 + 徽章反白选中态）
+       五、答题视图（选项交错入场 + 墨黑反白序号徽章）
     ========================================================= */
     .quiz-body {
       width: 100%;
@@ -1002,7 +1023,7 @@ var _hmt = _hmt || [];
       bottom: 0;
       width: 0;
       background-color: var(--ink);
-      transition: width 0.36s var(--ease-out);
+      transition: width 0.38s var(--ease-out);
     }
 
     .progress-pct {
@@ -1016,7 +1037,7 @@ var _hmt = _hmt || [];
     }
 
     .q-stage {
-      animation: qSlideIn 0.28s var(--ease-out);
+      animation: qSlideIn 0.3s var(--ease-out);
     }
 
     @keyframes qSlideIn {
@@ -1042,7 +1063,7 @@ var _hmt = _hmt || [];
       margin: 0 0 28px;
       font-size: clamp(19px, 5vw, 24px);
       font-weight: 500;
-      line-height: 1.58;
+      line-height: 1.55;
       letter-spacing: 0.03em;
       color: var(--ink);
       min-height: 3.1em;
@@ -1070,15 +1091,14 @@ var _hmt = _hmt || [];
       font-size: 15px;
       line-height: 1.65;
       color: var(--ink);
-      opacity: 0;
-      animation: optStaggerIn 0.32s var(--ease-out) both;
+      animation: optStaggerIn 0.34s var(--ease-out) both;
       animation-delay: calc(var(--opt-i, 0) * 35ms);
     }
 
     @keyframes optStaggerIn {
       from {
         opacity: 0;
-        transform: translateY(7px);
+        transform: translateY(8px);
       }
       to {
         opacity: 1;
@@ -1092,35 +1112,35 @@ var _hmt = _hmt || [];
       background-color: #FFFFFF;
     }
 
-    /* 选中态：纯洁无切割的 G2 墨黑描边 + 序号徽章反白 */
+    /* 修复 G2 圆角选中态：去掉生硬直角色条，改为墨黑序号反白徽章 + 精工加粗描边 */
     .opt-btn.selected {
       border-color: var(--ink);
       --sq-stroke: var(--ink);
-      --sq-stroke-w: 1.25;
-      background-color: #F4F2EC;
+      --sq-stroke-w: 1.35;
+      background-color: #F4F2ED;
     }
 
     .opt-letter {
       flex: none;
-      width: 23px;
-      height: 23px;
-      margin-top: 1px;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background-color: var(--bg-paper);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--line-strong);
-      border-radius: 6px;
-      background-color: var(--bg-paper);
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 500;
       color: var(--ink-3);
       pointer-events: none;
-      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s var(--ease-out);
     }
 
     .opt-btn:hover .opt-letter {
-      border-color: var(--ink-2);
+      border-color: var(--ink-3);
       color: var(--ink);
     }
 
@@ -1128,6 +1148,7 @@ var _hmt = _hmt || [];
       background-color: var(--ink);
       border-color: var(--ink);
       color: #FFFFFF;
+      transform: scale(1.04);
     }
 
     .opt-copy {
@@ -1146,17 +1167,17 @@ var _hmt = _hmt || [];
     }
 
     /* =========================================================
-       六、结果报告视图（双极光谱标尺 + 极简 SVG 星图 + 滚动渐显）
+       六、结果报告视图（双极光谱标尺 + SVG 十二维星图 + 滚动渐显）
     ========================================================= */
     .result-body {
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 20px 22px 84px;
+      padding: 22px 22px 84px;
     }
 
     .res-back-nav {
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
 
     .res-back-nav[hidden] {
@@ -1167,7 +1188,7 @@ var _hmt = _hmt || [];
     .reveal-block {
       opacity: 0;
       transform: translateY(14px);
-      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+      transition: opacity 0.56s var(--ease-out), transform 0.56s var(--ease-out);
     }
 
     .reveal-block.is-visible {
@@ -1175,20 +1196,20 @@ var _hmt = _hmt || [];
       transform: translateY(0);
     }
 
-    /* 活人感总浓度：双极光谱标尺模块 */
+    /* 活人感总浓度：双极光谱标尺 */
     .density-box {
-      padding: 22px 0 32px;
+      padding: 26px 0 32px;
       border-bottom: 1px solid var(--line);
       text-align: center;
     }
 
     .density-kicker {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.24em;
-      text-indent: 0.24em;
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-indent: 0.26em;
       color: var(--ink-4);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .density-label {
@@ -1196,14 +1217,14 @@ var _hmt = _hmt || [];
       letter-spacing: 0.24em;
       text-indent: 0.24em;
       color: var(--ink-2);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .density-hero-readout {
-      display: flex;
+      display: inline-flex;
       align-items: baseline;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       margin-bottom: 22px;
       line-height: 1;
     }
@@ -1218,24 +1239,25 @@ var _hmt = _hmt || [];
     }
 
     .density-hero-unit {
-      font-family: var(--font-mono);
-      font-size: 16px;
+      font-family: var(--font-display);
+      font-size: clamp(22px, 5vw, 28px);
       font-weight: 400;
+      font-style: italic;
       color: var(--ink-3);
     }
 
-    /* 建筑感双极光谱标尺 */
     .spectrum-ruler {
       position: relative;
       width: 100%;
-      padding: 12px 0 8px;
-      margin-bottom: 10px;
+      padding-top: 12px;
+      padding-bottom: 24px;
+      margin-bottom: 8px;
     }
 
     .spectrum-track {
       position: relative;
       width: 100%;
-      height: 4px;
+      height: 5px;
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(44, 62, 80, 0.16) 0%, rgba(24, 24, 23, 0.08) 50%, var(--r-theme-soft) 100%);
       overflow: hidden;
@@ -1246,16 +1268,15 @@ var _hmt = _hmt || [];
       width: 0;
       border-radius: 999px;
       background-color: var(--r-theme);
-      opacity: 0.88;
       transition: width 0.85s var(--ease-out);
     }
 
     .spectrum-ticks {
       position: absolute;
+      top: 6px;
       left: 0;
       right: 0;
-      top: 7px;
-      height: 14px;
+      height: 17px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1265,54 +1286,53 @@ var _hmt = _hmt || [];
     .spectrum-ticks i {
       display: block;
       width: 1px;
-      height: 7px;
+      height: 8px;
       background-color: rgba(24, 24, 23, 0.16);
     }
 
     .spectrum-ticks i.major {
-      height: 13px;
+      height: 15px;
       background-color: rgba(24, 24, 23, 0.34);
     }
 
     .spectrum-cursor {
       position: absolute;
-      top: 14px;
+      top: 14.5px;
       left: 0%;
       width: 11px;
       height: 11px;
-      margin-left: -5.5px;
-      margin-top: -5.5px;
-      background-color: var(--bg-card);
-      border: 1.5px solid var(--r-theme);
-      transform: rotate(45deg);
-      box-shadow: 0 2px 8px rgba(24, 24, 23, 0.14);
-      transition: left 0.85s var(--ease-out);
-      z-index: 2;
+      background-color: #FFFFFF;
+      border: 2px solid var(--r-theme);
+      transform: translate(-50%, -50%) rotate(45deg);
+      box-shadow: 0 2px 6px rgba(24, 24, 23, 0.14);
       pointer-events: none;
+      transition: left 0.85s var(--ease-out);
     }
 
     .spectrum-ends {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
       font-family: var(--font-mono);
       font-size: 10px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.1em;
       color: var(--ink-4);
     }
 
     .density-nums {
-      display: flex;
+      display: inline-flex;
       justify-content: center;
       align-items: baseline;
-      gap: 18px;
-      margin-top: 14px;
+      gap: 10px;
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 12.5px;
       letter-spacing: 0.06em;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
+      margin-top: 2px;
     }
 
     .density-nums .sep {
@@ -1325,16 +1345,16 @@ var _hmt = _hmt || [];
 
     .density-verdict {
       margin: 14px auto 0;
-      max-width: 520px;
+      max-width: 540px;
       font-size: 13.5px;
       color: var(--ink-3);
       letter-spacing: 0.06em;
-      line-height: 1.9;
+      line-height: 1.85;
     }
 
     /* 主人格 Hero 区 */
     .res-hero {
-      padding: 36px 0 36px;
+      padding: 36px 0 34px;
       border-bottom: 1px solid var(--line);
       text-align: center;
     }
@@ -1368,12 +1388,11 @@ var _hmt = _hmt || [];
 
     .res-hero-pct {
       font-family: var(--font-display);
-      font-style: italic;
       font-size: clamp(28px, 6.5vw, 40px);
       font-weight: 400;
+      font-style: italic;
       color: var(--r-theme);
       font-variant-numeric: tabular-nums;
-      line-height: 1;
     }
 
     .res-hero-tag {
@@ -1385,8 +1404,8 @@ var _hmt = _hmt || [];
 
     .res-hero-tag .en-mono {
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
       color: var(--ink-4);
     }
 
@@ -1400,8 +1419,8 @@ var _hmt = _hmt || [];
     .res-aux-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 14px;
+      gap: 6px;
+      padding: 5px 14px;
       border: 1px solid var(--line);
       border-radius: 999px;
       background-color: var(--bg-card);
@@ -1443,11 +1462,11 @@ var _hmt = _hmt || [];
     .sec-head span {
       font-family: var(--font-mono);
       font-size: 10.5px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: var(--ink-4);
     }
 
-    /* Top 3 卡片（去除圆角贴边色条，改为精致内置色标） */
+    /* Top 3 卡片（去掉贴边直角色条，改用内置主题色短线锚点） */
     .top-cards {
       display: flex;
       flex-direction: column;
@@ -1463,14 +1482,13 @@ var _hmt = _hmt || [];
     }
 
     .top-card:first-child {
-      --sq-stroke: var(--r-theme-soft);
-      --sq-stroke-w: 1.15;
+      --sq-stroke: rgba(24, 24, 23, 0.22);
     }
 
     .top-card-accent {
-      width: 24px;
+      width: 22px;
       height: 2px;
-      border-radius: 2px;
+      border-radius: 999px;
       background-color: var(--r-theme);
       margin-bottom: 12px;
     }
@@ -1502,11 +1520,11 @@ var _hmt = _hmt || [];
     .top-card p {
       margin: 0;
       font-size: 14px;
-      line-height: 1.92;
+      line-height: 1.9;
       color: var(--ink-2);
     }
 
-    /* 十二维极简 SVG 星图容器 */
+    /* 十二维极简 SVG 星图卡片 */
     .radar-card {
       padding: 22px 14px 16px;
       margin-bottom: 16px;
@@ -1520,7 +1538,7 @@ var _hmt = _hmt || [];
     .radar-svg {
       display: block;
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       height: auto;
       margin: 0 auto;
       overflow: visible;
@@ -1528,13 +1546,13 @@ var _hmt = _hmt || [];
 
     .radar-poly {
       transform-origin: 210px 180px;
-      animation: radarExpand 0.85s var(--ease-out) both;
+      animation: radarBloom 0.72s var(--ease-out) both;
     }
 
-    @keyframes radarExpand {
+    @keyframes radarBloom {
       from {
         opacity: 0;
-        transform: scale(0.72);
+        transform: scale(0.76);
       }
       to {
         opacity: 1;
@@ -1544,18 +1562,21 @@ var _hmt = _hmt || [];
 
     .radar-label-btn {
       cursor: pointer;
-      transition: opacity 0.2s ease;
     }
 
-    .radar-label-btn:hover {
-      opacity: 0.65;
+    .radar-label-btn text {
+      transition: fill 0.2s ease;
+    }
+
+    .radar-label-btn:hover text {
+      fill: var(--ink);
     }
 
     .radar-caption {
-      margin: 4px 0 0;
+      margin: 8px 0 0;
       font-family: var(--font-mono);
       font-size: 10px;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       color: var(--ink-4);
     }
 
@@ -1573,8 +1594,7 @@ var _hmt = _hmt || [];
       transition: background-color 0.2s ease;
     }
 
-    .bar-row:hover,
-    .bar-row.open {
+    .bar-row:hover {
       background-color: rgba(255, 255, 255, 0.72);
     }
 
@@ -1598,7 +1618,7 @@ var _hmt = _hmt || [];
       letter-spacing: 0.12em;
     }
 
-    @media (max-width: 440px) {
+    @media (max-width: 420px) {
       .bar-row-en {
         display: none;
       }
@@ -1607,7 +1627,7 @@ var _hmt = _hmt || [];
     .bar-row-pct {
       margin-left: auto;
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--ink-2);
       font-variant-numeric: tabular-nums;
       display: inline-flex;
@@ -1627,7 +1647,7 @@ var _hmt = _hmt || [];
 
     .bar-track {
       height: 3px;
-      background-color: #EAE7E1;
+      background-color: var(--line);
       border-radius: 999px;
       margin-top: 9px;
       overflow: hidden;
@@ -1657,13 +1677,13 @@ var _hmt = _hmt || [];
       min-height: 0;
       overflow: hidden;
       font-size: 13px;
-      line-height: 1.88;
+      line-height: 1.85;
       color: var(--ink-2);
     }
 
-    /* 综合解读（去除被圆角斜切的边框竖条，改为内部策展标签 + 短横线） */
+    /* 综合解读（去掉贴边竖条，改用内置主题短线 + 栏头） */
     .combo-card {
-      padding: 22px 22px 20px;
+      padding: 22px 20px;
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       --sq-stroke: var(--line);
@@ -1680,28 +1700,26 @@ var _hmt = _hmt || [];
     .combo-head-rule {
       width: 20px;
       height: 2px;
-      border-radius: 2px;
+      border-radius: 999px;
       background-color: var(--r-theme);
     }
 
     .combo-head-label {
       font-family: var(--font-mono);
       font-size: 10px;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.18em;
       color: var(--ink-4);
     }
 
     .combo-card p {
-      margin: 0 0 12px;
+      margin: 0 0 11px;
       font-size: 14.5px;
-      line-height: 1.94;
+      line-height: 1.9;
       color: var(--ink);
     }
 
     .combo-card p:last-child {
       margin-bottom: 0;
-      padding-top: 10px;
-      border-top: 1px solid var(--line);
       font-size: 12.5px;
       color: var(--ink-3);
       letter-spacing: 0.04em;
@@ -1721,7 +1739,7 @@ var _hmt = _hmt || [];
     }
 
     .pair-card {
-      padding: 19px 18px;
+      padding: 18px 18px;
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       --sq-stroke: var(--line);
@@ -1733,18 +1751,18 @@ var _hmt = _hmt || [];
       font-size: 10px;
       letter-spacing: 0.16em;
       color: var(--ink-4);
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
 
     .pair-head {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       margin-bottom: 10px;
     }
 
     .pair-name {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--ink);
       letter-spacing: 0.03em;
@@ -1754,15 +1772,14 @@ var _hmt = _hmt || [];
       margin-left: auto;
       font-family: var(--font-mono);
       font-size: 15px;
-      font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
 
     .pair-card p {
-      margin: 11px 0 0;
+      margin: 10px 0 0;
       font-size: 13px;
-      line-height: 1.82;
+      line-height: 1.8;
       color: var(--ink-2);
     }
 
@@ -1851,7 +1868,7 @@ var _hmt = _hmt || [];
       align-items: center;
       gap: 12px;
       width: 100%;
-      padding: 16px 14px;
+      padding: 16px 12px;
       border-bottom: 1px solid var(--line);
       border-radius: var(--radius-md);
       text-align: left;
@@ -1873,7 +1890,7 @@ var _hmt = _hmt || [];
     .hist-item-top {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .hist-item-name {
@@ -1920,7 +1937,7 @@ var _hmt = _hmt || [];
     }
 
     /* =========================================================
-       八、弹窗通用 & 专属弹窗样式（修复 G2 clip-path 阴影裁剪）
+       八、弹窗通用 & 专属弹窗样式（外层 .modal-shell 承接阴影，避免被 clip-path 裁切）
     ========================================================= */
     .modal-backdrop {
       position: fixed;
@@ -1945,12 +1962,11 @@ var _hmt = _hmt || [];
       to { opacity: 1; }
     }
 
-    /* 外层无裁切阴影壳：承接 drop-shadow 悬浮景深 */
     .modal-shell {
       width: 100%;
       max-width: 430px;
-      filter: drop-shadow(0 24px 48px rgba(24, 24, 23, 0.14)) drop-shadow(0 4px 12px rgba(24, 24, 23, 0.05));
-      animation: modalLift 0.3s var(--ease-out);
+      filter: drop-shadow(0 24px 48px rgba(24, 24, 23, 0.14));
+      animation: modalLift 0.32s var(--ease-out);
     }
 
     .modal-shell.poster-shell {
@@ -1959,20 +1975,7 @@ var _hmt = _hmt || [];
 
     .modal-shell.badge-shell {
       max-width: 332px;
-      filter: drop-shadow(0 26px 56px rgba(24, 24, 23, 0.16)) drop-shadow(0 6px 14px rgba(24, 24, 23, 0.06));
       animation: badgePop 0.44s var(--ease-out) forwards;
-    }
-
-    .modal-box {
-      position: relative;
-      width: 100%;
-      max-height: 84vh;
-      overflow-y: auto;
-      background-color: var(--bg-paper);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-xl);
-      --sq-stroke: var(--line-strong);
-      padding: 28px 24px 26px;
     }
 
     @keyframes modalLift {
@@ -1984,6 +1987,29 @@ var _hmt = _hmt || [];
         opacity: 1;
         transform: translateY(0) scale(1);
       }
+    }
+
+    @keyframes badgePop {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-box {
+      position: relative;
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-xl);
+      --sq-stroke: var(--line-strong);
+      padding: 28px 24px 26px;
     }
 
     .modal-close {
@@ -1998,7 +2024,6 @@ var _hmt = _hmt || [];
       font-size: 20px;
       color: var(--ink-3);
       line-height: 1;
-      border-radius: 50%;
     }
 
     .modal-close:hover {
@@ -2087,7 +2112,6 @@ var _hmt = _hmt || [];
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       margin-bottom: 16px;
-      background-color: var(--bg-paper);
     }
 
     /* 极简高级成就弹窗（答题小王者） */
@@ -2098,23 +2122,12 @@ var _hmt = _hmt || [];
       border: 1px solid rgba(24, 24, 23, 0.14);
       border-radius: var(--radius-xl);
       --sq-stroke: rgba(24, 24, 23, 0.14);
-      background-color: #FFFFFF;
+      background-color: var(--bg-card);
       background-image: radial-gradient(
         circle at 50% 24%,
         rgba(249, 248, 245, 0.96) 0%,
         rgba(255, 255, 255, 1) 72%
       );
-    }
-
-    @keyframes badgePop {
-      from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
     }
 
     .badge-inner-frame {
@@ -2194,7 +2207,7 @@ var _hmt = _hmt || [];
       font-family: var(--font-mono);
       font-size: 11.5px;
       font-weight: 400;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: var(--ink-4);
       line-height: 1.6;
     }
@@ -2224,7 +2237,6 @@ var _hmt = _hmt || [];
       pointer-events: none;
       max-width: 86vw;
       text-align: center;
-      box-shadow: 0 12px 28px rgba(24, 24, 23, 0.18);
       transition: opacity 0.24s ease, transform 0.24s var(--ease-out);
     }
 
@@ -2319,6 +2331,7 @@ var _hmt = _hmt || [];
               </div>
             </div>
           </div>
+          <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
         </div>
       </div>
     </div>
@@ -2353,6 +2366,7 @@ var _hmt = _hmt || [];
         <button id="prevBtn" type="button" class="btn-text interactive">← 上一题</button>
         <button id="nextBtn" type="button" class="btn-primary interactive" disabled><span id="nextBtnText">下一题</span></button>
       </div>
+      <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
     </div>
   </section>
 
@@ -2489,6 +2503,7 @@ var _hmt = _hmt || [];
               </div>
             </div>
           </div>
+          <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
         </div>
       </div>
     </div>
@@ -2518,6 +2533,7 @@ var _hmt = _hmt || [];
         <button id="clearHistBtn" type="button" class="btn-outline interactive">清空记录</button>
         <button id="histRetestBtn" type="button" class="btn-primary interactive">重新测一次</button>
       </div>
+      <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
     </div>
   </section>
 
@@ -3486,7 +3502,7 @@ var _hmt = _hmt || [];
           const ay = (cy + R * sin).toFixed(2);
           axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + ax + '" y2="' + ay + '" stroke="rgba(24,24,23,0.075)" stroke-width="0.75"/>';
 
-          /* 最小半径保留 12%，保持星图视觉平衡 */
+          /* 最小半径保留 10%，保持星图视觉平衡 */
           const norm = Math.max(0.1, Math.min(1, val / maxScale));
           const px = cx + R * norm * cos;
           const py = cy + R * norm * sin;
@@ -3864,9 +3880,401 @@ var _hmt = _hmt || [];
         ctx.closePath();
       }
 
+      /* ---------------------------------------------------------
+         纯前端原生二维码编码器（ISO/IEC 18004 Model 2 · Byte 模式 · 纠错等级 M）
+         零外部依赖、零跨域污染，确保微信扫一扫与长按识别 100% 稳定
+      --------------------------------------------------------- */
+      const SHARE_URL_OVERRIDE = ''; /* 如需固定指定网址，可在此填入完整 https:// 链接；留空则自动读取当前网站地址 */
+
+      function getPosterShareUrl() {
+        if (SHARE_URL_OVERRIDE && /^https?:\/\//i.test(SHARE_URL_OVERRIDE)) {
+          return SHARE_URL_OVERRIDE;
+        }
+        try {
+          const href = String(window.location.href || '');
+          if (/^https?:\/\//i.test(href)) {
+            const clean = href.split('#')[0];
+            return clean.length <= 180 ? clean : (window.location.origin + window.location.pathname);
+          }
+        } catch (e) {}
+        return 'https://weiren-test.app/';
+      }
+
+      const QR_GF_EXP = new Uint8Array(512);
+      const QR_GF_LOG = new Uint8Array(256);
+      (function initQrGaloisField() {
+        let v = 1;
+        for (let i = 0; i < 255; i++) {
+          QR_GF_EXP[i] = v;
+          QR_GF_LOG[v] = i;
+          v <<= 1;
+          if (v & 256) v ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) {
+          QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+        }
+      })();
+
+      function qrGfMul(a, b) {
+        return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]];
+      }
+
+      function qrRsRemainder(data, ecCount) {
+        let gen = [1];
+        for (let i = 0; i < ecCount; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= qrGfMul(gen[j], QR_GF_EXP[i]);
+          }
+          gen = next;
+        }
+        const msg = data.concat(new Array(ecCount).fill(0));
+        for (let i = 0; i < data.length; i++) {
+          const factor = msg[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              msg[i + j] ^= qrGfMul(gen[j], factor);
+            }
+          }
+        }
+        return msg.slice(data.length);
+      }
+
+      function qrToUtf8Bytes(str) {
+        if (typeof TextEncoder !== 'undefined') {
+          return Array.from(new TextEncoder().encode(str));
+        }
+        const out = [];
+        for (let i = 0; i < str.length; i++) {
+          const c = str.charCodeAt(i);
+          if (c < 0x80) {
+            out.push(c);
+          } else if (c < 0x800) {
+            out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+          } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+            const c2 = str.charCodeAt(++i);
+            const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+            out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+          } else {
+            out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+          }
+        }
+        return out;
+      }
+
+      /* Version 1~10 纠错等级 M 参数表：[总数据字节, 每块纠错字节, 块分组[[块数, 数据字节], ...], 对齐图形坐标] */
+      const QR_SPEC_M = [
+        null,
+        [16,  10, [[1, 16]],           []],
+        [28,  16, [[1, 28]],           [6, 18]],
+        [44,  26, [[1, 44]],           [6, 22]],
+        [64,  18, [[2, 32]],           [6, 26]],
+        [86,  24, [[2, 43]],           [6, 30]],
+        [108, 16, [[4, 27]],           [6, 34]],
+        [124, 18, [[4, 31]],           [6, 22, 38]],
+        [154, 22, [[2, 38], [2, 39]],  [6, 24, 42]],
+        [182, 22, [[3, 36], [2, 37]],  [6, 26, 46]],
+        [216, 26, [[4, 43], [1, 44]],  [6, 28, 50]]
+      ];
+
+      function buildQrMatrix(text) {
+        let bytes = qrToUtf8Bytes(text);
+        let ver = 0;
+        for (let v = 1; v < QR_SPEC_M.length; v++) {
+          const countBits = v <= 9 ? 8 : 16;
+          if (QR_SPEC_M[v][0] * 8 >= 4 + countBits + bytes.length * 8) {
+            ver = v;
+            break;
+          }
+        }
+        if (!ver) {
+          ver = 10;
+          bytes = bytes.slice(0, 213);
+        }
+
+        const spec = QR_SPEC_M[ver];
+        const totalData = spec[0];
+        const ecPerBlock = spec[1];
+        const groups = spec[2];
+        const aligns = spec[3];
+        const N = 17 + 4 * ver;
+
+        /* 1. 拼装 Byte 模式数据码字 */
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+        };
+        pushBits(0x4, 4);
+        pushBits(bytes.length, ver <= 9 ? 8 : 16);
+        for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+        const maxBits = totalData * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataBytes.push(b);
+        }
+        let padToggle = 0;
+        while (dataBytes.length < totalData) {
+          dataBytes.push(padToggle ? 0x11 : 0xec);
+          padToggle ^= 1;
+        }
+
+        /* 2. 分块计算 Reed-Solomon 纠错码字并交织 */
+        const blocks = [];
+        let offset = 0;
+        let maxDataLen = 0;
+        for (let g = 0; g < groups.length; g++) {
+          const count = groups[g][0];
+          const len = groups[g][1];
+          if (len > maxDataLen) maxDataLen = len;
+          for (let c = 0; c < count; c++) {
+            const slice = dataBytes.slice(offset, offset + len);
+            offset += len;
+            blocks.push({ data: slice, ec: qrRsRemainder(slice, ecPerBlock) });
+          }
+        }
+        const finalBytes = [];
+        for (let i = 0; i < maxDataLen; i++) {
+          for (let b = 0; b < blocks.length; b++) {
+            if (i < blocks[b].data.length) finalBytes.push(blocks[b].data[i]);
+          }
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (let b = 0; b < blocks.length; b++) {
+            finalBytes.push(blocks[b].ec[i]);
+          }
+        }
+
+        /* 3. 绘制功能图形（定位、分隔、时序、对齐、格式占位、版本信息） */
+        const base = Array.from({ length: N }, () => new Uint8Array(N));
+        const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
+
+        const setFunc = (r, c, dark) => {
+          base[r][c] = dark ? 1 : 0;
+          isFunc[r][c] = 1;
+        };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr;
+              const c = c0 + dc;
+              if (r < 0 || r >= N || c < 0 || c >= N) continue;
+              const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const dark = inBox && (
+                dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+              );
+              setFunc(r, c, dark);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, N - 7);
+        drawFinder(N - 7, 0);
+
+        for (let i = 8; i <= N - 9; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        for (let i = 0; i < aligns.length; i++) {
+          for (let j = 0; j < aligns.length; j++) {
+            const r0 = aligns[i];
+            const c0 = aligns[j];
+            if ((r0 < 9 && c0 < 9) || (r0 < 9 && c0 >= N - 8) || (r0 >= N - 8 && c0 < 9)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFunc(r0 + dr, c0 + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+              }
+            }
+          }
+        }
+
+        /* 预留格式信息区与固定黑模块 */
+        for (let i = 0; i <= 8; i++) {
+          if (i !== 6) {
+            isFunc[i][8] = 1;
+            isFunc[8][i] = 1;
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          isFunc[8][N - 1 - i] = 1;
+          isFunc[N - 1 - i][8] = 1;
+        }
+        setFunc(N - 8, 8, 1);
+
+        /* V7 以上写入 18 位版本信息 */
+        if (ver >= 7) {
+          let rem = ver << 12;
+          for (let i = 5; i >= 0; i--) {
+            if (rem & (1 << (i + 12))) rem ^= (0x1f25 << i);
+          }
+          const vBits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = N - 11 + (i % 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        /* 4. 蛇形填充数据位 */
+        let bitIdx = 0;
+        const totalBits = finalBytes.length * 8;
+        let upward = true;
+        for (let col = N - 1; col > 0; col -= 2) {
+          if (col === 6) col = 5;
+          for (let i = 0; i < N; i++) {
+            const row = upward ? (N - 1 - i) : i;
+            for (let j = 0; j < 2; j++) {
+              const c = col - j;
+              if (!isFunc[row][c]) {
+                let dark = 0;
+                if (bitIdx < totalBits) {
+                  dark = (finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                base[row][c] = dark;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        /* 5. 评估 8 种掩码并选择最优解 */
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0,
+          (r)    => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        const applyFormatInfo = (mat, mask) => {
+          const data = mask; /* ECC M 对应两位 00 */
+          let rem = data << 10;
+          for (let i = 4; i >= 0; i--) {
+            if (rem & (1 << (i + 10))) rem ^= (0x537 << i);
+          }
+          const fBits = ((data << 10) | rem) ^ 0x5412;
+          for (let i = 0; i <= 5; i++) mat[i][8] = (fBits >> i) & 1;
+          mat[7][8] = (fBits >> 6) & 1;
+          mat[8][8] = (fBits >> 7) & 1;
+          mat[8][7] = (fBits >> 8) & 1;
+          for (let i = 9; i <= 14; i++) mat[8][14 - i] = (fBits >> i) & 1;
+          for (let i = 0; i <= 7; i++) mat[8][N - 1 - i] = (fBits >> i) & 1;
+          for (let i = 8; i <= 14; i++) mat[N - 15 + i][8] = (fBits >> i) & 1;
+          mat[N - 8][8] = 1;
+        };
+
+        const calcPenalty = (mat) => {
+          let score = 0;
+          let darkCount = 0;
+          for (let r = 0; r < N; r++) {
+            let runColor = mat[r][0];
+            let runLen = 1;
+            let hist = 0;
+            for (let c = 0; c < N; c++) {
+              const v = mat[r][c];
+              if (v) darkCount++;
+              if (c > 0) {
+                if (v === runColor) {
+                  runLen++;
+                } else {
+                  if (runLen >= 5) score += 3 + (runLen - 5);
+                  runColor = v;
+                  runLen = 1;
+                }
+              }
+              hist = ((hist << 1) | v) & 0x7ff;
+              if (c >= 10 && (hist === 0x5d0 || hist === 0x05d)) score += 40;
+            }
+            if (runLen >= 5) score += 3 + (runLen - 5);
+          }
+          for (let c = 0; c < N; c++) {
+            let runColor = mat[0][c];
+            let runLen = 1;
+            let hist = 0;
+            for (let r = 0; r < N; r++) {
+              const v = mat[r][c];
+              if (r > 0) {
+                if (v === runColor) {
+                  runLen++;
+                } else {
+                  if (runLen >= 5) score += 3 + (runLen - 5);
+                  runColor = v;
+                  runLen = 1;
+                }
+              }
+              hist = ((hist << 1) | v) & 0x7ff;
+              if (r >= 10 && (hist === 0x5d0 || hist === 0x05d)) score += 40;
+            }
+            if (runLen >= 5) score += 3 + (runLen - 5);
+          }
+          for (let r = 0; r < N - 1; r++) {
+            for (let c = 0; c < N - 1; c++) {
+              const v = mat[r][c];
+              if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) {
+                score += 3;
+              }
+            }
+          }
+          const total = N * N;
+          const k = Math.floor(Math.abs(darkCount * 20 - total * 10) / total);
+          return score + k * 10;
+        };
+
+        let bestMat = null;
+        let bestScore = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const mat = base.map((row) => new Uint8Array(row));
+          const fn = maskFns[m];
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (!isFunc[r][c] && fn(r, c)) mat[r][c] ^= 1;
+            }
+          }
+          applyFormatInfo(mat, m);
+          const s = calcPenalty(mat);
+          if (s < bestScore) {
+            bestScore = s;
+            bestMat = mat;
+          }
+        }
+        return { size: N, modules: bestMat };
+      }
+
+      function drawPosterQrCode(ctx, text, boxX, boxY, boxSize, scale) {
+        const qr = buildQrMatrix(text);
+        /* 四周强制预留 >= 4 模块纯白静区，并对齐物理整像素防止模糊裂纹 */
+        const cell = Math.max(1, Math.floor((boxSize * scale) / (qr.size + 8)) / scale);
+        const drawSize = cell * qr.size;
+        const startX = boxX + Math.round(((boxSize - drawSize) / 2) * scale) / scale;
+        const startY = boxY + Math.round(((boxSize - drawSize) / 2) * scale) / scale;
+
+        ctx.fillStyle = '#181817';
+        for (let r = 0; r < qr.size; r++) {
+          for (let c = 0; c < qr.size; c++) {
+            if (qr.modules[r][c]) {
+              ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
+            }
+          }
+        }
+      }
+
       function generatePosterDataUrl(rec) {
         const W = 750;
-        const H = 1360;
+        const H = 1540;
         const scale = 2;
         const canvas = document.createElement('canvas');
         canvas.width = W * scale;
@@ -4144,11 +4552,46 @@ var _hmt = _hmt || [];
           ctx.fill();
         });
 
-        /* 底部页脚 */
-        ctx.textAlign = 'center';
+        /* 底部扫码分享档案区 */
+        ctx.strokeStyle = '#E8E5DF';
+        ctx.beginPath();
+        ctx.moveTo(74, 1274);
+        ctx.lineTo(W - 74, 1274);
+        ctx.stroke();
+
+        const qrCardSize = 136;
+        const qrCardX = barX + barW - qrCardSize;
+        const qrCardY = 1304;
+
+        /* 左侧扫码文案 */
+        ctx.textAlign = 'left';
         ctx.fillStyle = '#A5A29B';
+        ctx.font = '400 11.5px ' + fontMono;
+        ctx.fillText('SCAN TO TEST · 微信扫一扫', barX, 1334);
+
+        ctx.fillStyle = '#181817';
+        ctx.font = '500 20px ' + fontSong;
+        ctx.fillText('长按或扫码，测测你的伪人浓度', barX, 1370);
+
+        ctx.fillStyle = '#7A7873';
         ctx.font = '400 14px ' + fontSong;
-        ctx.fillText('伪人测试 · 仅供娱乐', W / 2, 1282);
+        ctx.fillText('25 道日常切片 · 12 维人格光谱', barX, 1402);
+
+        ctx.fillStyle = '#A5A29B';
+        ctx.font = '400 12px ' + fontSong;
+        ctx.fillText('伪人测试 · 仅供娱乐 · © 2026 高粱米', barX, 1432);
+
+        /* 右侧纯白 G2 圆角二维码框 */
+        drawRoundedRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 16);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.strokeStyle = '#E8E5DF';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        try {
+          drawPosterQrCode(ctx, getPosterShareUrl(), qrCardX, qrCardY, qrCardSize, scale);
+        } catch (err) {}
 
         return canvas.toDataURL('image/png');
       }
