@@ -2,8 +2,28 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="metaThemeColor" name="theme-color" content="#F9F8F5" />
+  <meta name="description" content="伪人测试：从冷峻算力到烟火血肉，共 25 道题目、12 维人格光谱，测算你的碳基纯度。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="伪人测试 · 碳基纯度档案" />
+  <meta property="og:description" content="从冷峻算力到烟火血肉，共 25 道题目，测算你的碳基纯度。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F9F8F5'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23181817' stroke-width='1.5' stroke-opacity='0.28'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23181817'/%3E%3C/svg%3E" />
   <title>伪人测试</title>
+  <script>
+    /* 首帧主题预判：防止暗色模式下首屏白闪 */
+    (function () {
+      try {
+        var saved = window.localStorage.getItem('weiren_theme_pref');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          var meta = document.getElementById('metaThemeColor');
+          if (meta) meta.setAttribute('content', '#161614');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script>
 var _hmt = _hmt || [];
 (function() {
@@ -14,41 +34,115 @@ var _hmt = _hmt || [];
 })();
 </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.loli.net" />
+  <link rel="preconnect" href="https://gstatic.loli.net" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.loli.net/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" />
+  <link href="https://fonts.loli.net/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
+      color-scheme: light;
+
       /* ===== 宣纸暖白画册色系 ===== */
       --bg: #F9F8F5;
       --bg-paper: #FAF9F6;
       --bg-soft: #F2F0EB;
       --bg-card: #FFFFFF;
+      --bg-card-hover: #FFFFFF;
+      --bg-selected: #F3F0EA;
+      --bg-row-hover: rgba(255, 255, 255, 0.72);
+      --topbar-bg: rgba(249, 248, 245, 0.84);
+      --hero-rad-center: #FFFFFF;
+      --hero-rad-mid: rgba(250, 249, 246, 0.92);
+      --backdrop-bg: rgba(24, 24, 23, 0.34);
+      --cursor-fill: #FFFFFF;
+
       --ink: #181817;
       --ink-2: #484744;
-      --ink-3: #7A7873;
+      --ink-3: #66635D;
+      --ink-muted: #6F6C66;
       --ink-4: #A5A29B;
-      --line: #E8E5DF;
-      --line-strong: #D3CFC7;
-      --r-theme: #181817;
-      --r-theme-soft: rgba(24, 24, 23, 0.24);
-      --r-wash: rgba(24, 24, 23, 0.055);
-      --r-wash-2: rgba(24, 24, 23, 0.018);
+      --line: #DEDAD2;
+      --line-strong: #C9C4BA;
+      --frame-line: rgba(24, 24, 23, 0.068);
+      --frame-tick: rgba(24, 24, 23, 0.36);
+      --corner-ink: rgba(24, 24, 23, 0.36);
+      --tick-minor: rgba(24, 24, 23, 0.16);
+      --tick-major: rgba(24, 24, 23, 0.36);
+      --radar-ring: rgba(24, 24, 23, 0.08);
+      --radar-ring-outer: rgba(24, 24, 23, 0.14);
+      --radar-axis: rgba(24, 24, 23, 0.08);
 
-      /* ===== 宋体 × 等宽体 × 衬线大数字 ===== */
+      --btn-primary-bg: #181817;
+      --btn-primary-ink: #FFFFFF;
+      --btn-primary-hover: #000000;
+      --grain-opacity: 0.016;
+
+      /* 结果页动态主题色（严格收敛至 3 个视觉锚点） */
+      --r-theme: #43596E;
+      --r-theme-soft: rgba(67, 89, 110, 0.24);
+
+      /* ===== 7 档收敛字级 Token ===== */
+      --fs-micro: 11px;
+      --fs-caption: 12px;
+      --fs-sm: 14px;
+      --fs-base: 16px;
+      --fs-lg: 20px;
+      --fs-section: clamp(22px, 3.4vw, 26px);
+      --fs-hero: clamp(44px, 6.5vw, 84px);
+
+      /* ===== 宋体 × 无衬线 × 等宽体 × 衬线展示数字 ===== */
       --font-song: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       --font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
       --font-display: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-      /* ===== 苹果 G2 连续曲率设计规范 ===== */
-      --radius-sm: 10px;
-      --radius-md: 15px;
-      --radius-lg: 20px;
-      --radius-xl: 26px;
+      /* ===== 3 档收敛圆角（与苹果 G2 引擎同步） ===== */
+      --radius-ctrl: 12px;
+      --radius-card: 18px;
+      --radius-modal: 24px;
       --radius-pill: 9999px;
       --sq-stroke: transparent;
       --sq-stroke-w: 1;
+    }
+
+    /* ===== 夜墨 · 深炭宣纸暗色模式 ===== */
+    html[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #161614;
+      --bg-paper: #1B1A18;
+      --bg-soft: #22211E;
+      --bg-card: #1D1C1A;
+      --bg-card-hover: #242320;
+      --bg-selected: #282622;
+      --bg-row-hover: rgba(255, 255, 255, 0.045);
+      --topbar-bg: rgba(22, 22, 20, 0.84);
+      --hero-rad-center: #1E1D1A;
+      --hero-rad-mid: rgba(24, 23, 21, 0.94);
+      --backdrop-bg: rgba(8, 8, 7, 0.64);
+      --cursor-fill: #161614;
+
+      --ink: #EAE7DF;
+      --ink-2: #C4C0B6;
+      --ink-3: #9D988E;
+      --ink-muted: #8E8980;
+      --ink-4: #615D56;
+      --line: #2E2C27;
+      --line-strong: #46433C;
+      --frame-line: rgba(234, 231, 223, 0.085);
+      --frame-tick: rgba(234, 231, 223, 0.38);
+      --corner-ink: rgba(234, 231, 223, 0.38);
+      --tick-minor: rgba(234, 231, 223, 0.16);
+      --tick-major: rgba(234, 231, 223, 0.42);
+      --radar-ring: rgba(234, 231, 223, 0.085);
+      --radar-ring-outer: rgba(234, 231, 223, 0.16);
+      --radar-axis: rgba(234, 231, 223, 0.085);
+
+      --btn-primary-bg: #EAE7DF;
+      --btn-primary-ink: #161614;
+      --btn-primary-hover: #FFFFFF;
+      --grain-opacity: 0.024;
     }
 
     *, *::before, *::after {
@@ -94,7 +188,7 @@ var _hmt = _hmt || [];
 
     .sq-ring-outer path {
       fill: none;
-      stroke: var(--sq-outer-stroke, rgba(24, 24, 23, 0.16));
+      stroke: var(--sq-outer-stroke, var(--frame-tick));
       stroke-width: 1;
       transition: stroke 0.32s ease;
     }
@@ -112,10 +206,12 @@ var _hmt = _hmt || [];
       background-color: var(--bg);
       color: var(--ink);
       font-family: var(--font-song);
-      font-size: 16px;
+      font-size: var(--fs-base);
       line-height: 1.75;
+      letter-spacing: 0.03em;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.28s ease, color 0.28s ease;
     }
 
     /* 全屏微颗粒宣纸肌理（零交互阻塞） */
@@ -125,21 +221,13 @@ var _hmt = _hmt || [];
       inset: 0;
       pointer-events: none;
       z-index: 999;
-      opacity: 0.032;
+      opacity: var(--grain-opacity);
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
       background-repeat: repeat;
     }
 
-    /* 结果页柔焦椭圆墨晕氛围光 */
-    body.on-result {
-      background-color: var(--bg);
-      background-image: radial-gradient(
-        ellipse 92% 440px at 50% -40px,
-        var(--r-wash) 0%,
-        var(--r-wash-2) 50%,
-        transparent 78%
-      );
-      background-repeat: no-repeat;
+    html[data-theme="dark"] body::before {
+      mix-blend-mode: soft-light;
     }
 
     button, input, textarea {
@@ -159,12 +247,12 @@ var _hmt = _hmt || [];
       outline-offset: 3px;
     }
 
-    /* ===== 视图切换（不给祖先加 transform，确保 sticky 顶栏丝滑生效） ===== */
+    /* ===== 视图切换 ===== */
     .screen {
       display: none;
       width: 100%;
       min-height: 100vh;
-      animation: screenOpacityIn 0.38s var(--ease-out);
+      animation: screenOpacityIn 0.36s var(--ease-out);
     }
 
     .screen.on {
@@ -179,7 +267,7 @@ var _hmt = _hmt || [];
     .quiz-body,
     .result-body,
     .history-body {
-      animation: contentRiseIn 0.42s var(--ease-out);
+      animation: contentRiseIn 0.4s var(--ease-out);
     }
 
     @keyframes contentRiseIn {
@@ -193,36 +281,63 @@ var _hmt = _hmt || [];
       }
     }
 
-    /* ===== 通用交互与波纹 ===== */
+    /* ===== 通用微交互 ===== */
     .interactive {
       position: relative;
       overflow: hidden;
-      transition: transform 0.2s var(--ease-out), border-color 0.24s ease, color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease, opacity 0.2s ease;
+      transition: transform 0.2s var(--ease-out), border-color 0.24s ease, color 0.24s ease, background-color 0.24s ease, opacity 0.2s ease;
     }
 
     .interactive:active:not(:disabled) {
       transform: scale(0.978);
     }
 
-    .ripple-dot {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      transform: scale(0);
-      background: rgba(24, 24, 23, 0.1);
-      animation: rippleAnim 0.56s var(--ease-out) forwards;
+    /* 主题切换图标与封面胶囊按钮 */
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 8px;
+      color: var(--ink-3);
+      transition: color 0.22s ease, transform 0.2s var(--ease-out);
     }
 
-    .ripple-dot.light {
-      background: rgba(255, 255, 255, 0.26);
+    .theme-toggle-btn:hover {
+      color: var(--ink);
     }
 
-    @keyframes rippleAnim {
-      to {
-        transform: scale(2.8);
-        opacity: 0;
-      }
+    .theme-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-card);
+      font-family: var(--font-sans);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.1em;
+      color: var(--ink-3);
+      transition: border-color 0.24s ease, color 0.24s ease, background-color 0.24s ease;
     }
+
+    .theme-toggle-btn:hover .theme-toggle-pill {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .theme-icon-svg {
+      display: block;
+      flex: none;
+    }
+
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    html[data-theme="dark"] .icon-sun { display: block; }
+    html[data-theme="dark"] .icon-moon { display: none; }
 
     /* 双层微呼吸色点 */
     .dim-dot {
@@ -231,7 +346,7 @@ var _hmt = _hmt || [];
       border-radius: 50%;
       flex: none;
       box-shadow: 0 0 0 3.5px var(--dot-ring, rgba(24, 24, 23, 0.12));
-      transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, background-color 0.25s ease;
     }
 
     .dim-chip:hover .dim-dot {
@@ -250,28 +365,60 @@ var _hmt = _hmt || [];
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 48px 24px 96px;
+      padding: calc(64px + env(safe-area-inset-top, 0px)) 24px calc(96px + env(safe-area-inset-bottom, 0px));
       background-color: var(--bg);
       background-image: radial-gradient(
         circle at 50% 42%,
-        #FFFFFF 0%,
-        rgba(250, 249, 246, 0.92) 45%,
+        var(--hero-rad-center) 0%,
+        var(--hero-rad-mid) 45%,
         var(--bg) 78%
       );
       overflow: hidden;
     }
 
+    /* 封面顶部居中极简夜墨切换（与底部下箭头中轴对称） */
+    .hero-theme-toggle {
+      position: absolute;
+      top: calc(28px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      animation: cornerTagFade 1s var(--ease-out) 0.16s both;
+    }
+
+    @media (max-width: 600px) {
+      .hero-theme-toggle {
+        top: calc(22px + env(safe-area-inset-top, 0px));
+        left: auto;
+        right: 26px;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-theme-toggle {
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        right: 18px;
+      }
+    }
+
     /* 建筑感微细内框与四角定位刻度 */
     .hero-frame {
       position: absolute;
-      inset: 22px;
-      border: 1px solid rgba(24, 24, 23, 0.065);
+      top: calc(22px + env(safe-area-inset-top, 0px));
+      right: 22px;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      left: 22px;
+      border: 1px solid var(--frame-line);
       pointer-events: none;
     }
 
     @media (max-width: 480px) {
       .hero-frame {
-        inset: 14px;
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        right: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        left: 14px;
       }
     }
 
@@ -282,42 +429,19 @@ var _hmt = _hmt || [];
       pointer-events: none;
     }
 
-    .frame-tick.tl {
-      top: -1px;
-      left: -1px;
-      border-top: 1px solid rgba(24, 24, 23, 0.36);
-      border-left: 1px solid rgba(24, 24, 23, 0.36);
-    }
-
-    .frame-tick.tr {
-      top: -1px;
-      right: -1px;
-      border-top: 1px solid rgba(24, 24, 23, 0.36);
-      border-right: 1px solid rgba(24, 24, 23, 0.36);
-    }
-
-    .frame-tick.bl {
-      bottom: -1px;
-      left: -1px;
-      border-bottom: 1px solid rgba(24, 24, 23, 0.36);
-      border-left: 1px solid rgba(24, 24, 23, 0.36);
-    }
-
-    .frame-tick.br {
-      bottom: -1px;
-      right: -1px;
-      border-bottom: 1px solid rgba(24, 24, 23, 0.36);
-      border-right: 1px solid rgba(24, 24, 23, 0.36);
-    }
+    .frame-tick.tl { top: -1px; left: -1px; border-top: 1px solid var(--frame-tick); border-left: 1px solid var(--frame-tick); }
+    .frame-tick.tr { top: -1px; right: -1px; border-top: 1px solid var(--frame-tick); border-right: 1px solid var(--frame-tick); }
+    .frame-tick.bl { bottom: -1px; left: -1px; border-bottom: 1px solid var(--frame-tick); border-left: 1px solid var(--frame-tick); }
+    .frame-tick.br { bottom: -1px; right: -1px; border-bottom: 1px solid var(--frame-tick); border-right: 1px solid var(--frame-tick); }
 
     /* 四角极简档案元信息 */
     .hero-corner-tag {
       position: absolute;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: var(--fs-micro);
       font-weight: 400;
-      letter-spacing: 0.18em;
-      color: rgba(24, 24, 23, 0.34);
+      letter-spacing: 0.2em;
+      color: var(--corner-ink);
       line-height: 1;
       white-space: nowrap;
       user-select: none;
@@ -329,20 +453,25 @@ var _hmt = _hmt || [];
       to { opacity: 1; }
     }
 
-    .hero-corner-tag.tl { top: 14px; left: 16px; }
-    .hero-corner-tag.tr { top: 14px; right: 16px; }
-    .hero-corner-tag.bl { bottom: 14px; left: 16px; }
-    .hero-corner-tag.br { bottom: 14px; right: 16px; }
+    .hero-corner-tag.tl { top: 16px; left: 18px; }
+    .hero-corner-tag.tr { top: 16px; right: 18px; }
+    .hero-corner-tag.bl { bottom: 16px; left: 18px; }
+    .hero-corner-tag.br { bottom: 16px; right: 18px; }
+
+    @media (max-width: 600px) {
+      .hero-corner-tag.tr,
+      .hero-corner-tag.bl {
+        display: none;
+      }
+    }
 
     @media (max-width: 480px) {
       .hero-corner-tag {
-        font-size: 9px;
-        letter-spacing: 0.14em;
+        font-size: 9.5px;
+        letter-spacing: 0.15em;
       }
-      .hero-corner-tag.tl { top: 11px; left: 12px; }
-      .hero-corner-tag.tr { top: 11px; right: 12px; }
-      .hero-corner-tag.bl { bottom: 11px; left: 12px; }
-      .hero-corner-tag.br { bottom: 11px; right: 12px; }
+      .hero-corner-tag.tl { top: 12px; left: 12px; }
+      .hero-corner-tag.br { bottom: 12px; right: 12px; }
     }
 
     .hero-center {
@@ -356,12 +485,12 @@ var _hmt = _hmt || [];
 
     .hero-title {
       margin: 0;
-      font-size: clamp(42px, 11vw, 66px);
+      font-size: var(--fs-hero);
       font-weight: 500;
-      letter-spacing: 0.36em;
-      text-indent: 0.36em;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
       color: var(--ink);
-      line-height: 1.25;
+      line-height: 1.22;
       animation: heroTitleReveal 0.95s var(--ease-out) both;
     }
 
@@ -369,23 +498,23 @@ var _hmt = _hmt || [];
       from {
         opacity: 0;
         transform: translateY(14px);
-        letter-spacing: 0.44em;
+        letter-spacing: 0.28em;
       }
       to {
         opacity: 1;
         transform: translateY(0);
-        letter-spacing: 0.36em;
+        letter-spacing: 0.2em;
       }
     }
 
     .hero-sub-en {
-      margin: 14px 0 0;
+      margin: 16px 0 0;
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: var(--fs-micro);
       font-weight: 400;
-      letter-spacing: 0.32em;
-      text-indent: 0.32em;
-      color: var(--ink-4);
+      letter-spacing: 0.3em;
+      text-indent: 0.3em;
+      color: var(--ink-muted);
       animation: heroSubFade 0.95s var(--ease-out) 0.1s both;
     }
 
@@ -403,8 +532,8 @@ var _hmt = _hmt || [];
     .hero-guide-line {
       width: 1px;
       height: 44px;
-      margin: 28px 0 34px;
-      background: linear-gradient(180deg, rgba(24, 24, 23, 0.04) 0%, rgba(24, 24, 23, 0.28) 50%, rgba(24, 24, 23, 0.04) 100%);
+      margin: 30px 0 36px;
+      background: linear-gradient(180deg, transparent 0%, var(--tick-major) 50%, transparent 100%);
       animation: heroLineGrow 0.9s var(--ease-out) 0.18s both;
     }
 
@@ -419,20 +548,20 @@ var _hmt = _hmt || [];
       }
     }
 
-    /* 带同心外偏移细线框的极简“测试”主按钮 */
+    /* 带同心外偏移细线框的主按钮 */
     .hero-btn-shell {
       position: relative;
       display: inline-block;
-      --sq-outer-stroke: rgba(24, 24, 23, 0.16);
-      filter: drop-shadow(0 6px 16px rgba(24, 24, 23, 0.03));
+      --sq-outer-stroke: var(--tick-minor);
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.04));
       transition: transform 0.32s var(--ease-out), filter 0.32s ease;
       animation: heroBtnFade 0.9s var(--ease-out) 0.26s both;
     }
 
     .hero-btn-shell:hover {
-      --sq-outer-stroke: rgba(24, 24, 23, 0.36);
+      --sq-outer-stroke: var(--tick-major);
       transform: translateY(-1.5px);
-      filter: drop-shadow(0 12px 24px rgba(24, 24, 23, 0.08));
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.09));
     }
 
     .hero-btn-shell:hover .sq-ring-outer {
@@ -456,26 +585,36 @@ var _hmt = _hmt || [];
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 162px;
+      min-width: 184px;
       height: 50px;
-      padding: 0 44px;
+      padding: 0 38px;
       border: 1px solid var(--ink);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-ctrl);
       --sq-stroke: var(--ink);
       background-color: var(--bg-card);
       color: var(--ink);
-      font-size: 16px;
+      font-size: var(--fs-base);
       font-weight: 500;
-      letter-spacing: 0.42em;
-      text-indent: 0.42em;
-      transition: color 0.36s var(--ease-out), transform 0.18s var(--ease-out);
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      transition: color 0.36s var(--ease-out), transform 0.18s var(--ease-out), background-color 0.28s ease;
+    }
+
+    .hero-start-note {
+      margin: 16px 0 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      letter-spacing: 0.1em;
+      text-indent: 0.1em;
+      color: var(--ink-muted);
+      animation: heroBtnFade 0.9s var(--ease-out) 0.34s both;
     }
 
     .hero-start-btn .btn-ink-fill {
       position: absolute;
       inset: 0;
       border-radius: inherit;
-      background-color: var(--ink);
+      background-color: var(--btn-primary-bg);
       transform: scaleY(0);
       transform-origin: bottom;
       transition: transform 0.38s var(--ease-out);
@@ -484,7 +623,7 @@ var _hmt = _hmt || [];
     }
 
     .hero-start-btn:hover {
-      color: #FFFFFF;
+      color: var(--btn-primary-ink);
     }
 
     .hero-start-btn:hover .btn-ink-fill {
@@ -498,7 +637,7 @@ var _hmt = _hmt || [];
     /* 底部修长从容呼吸向下箭头 */
     .hero-down-btn {
       position: absolute;
-      bottom: 36px;
+      bottom: calc(34px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 2;
@@ -538,53 +677,53 @@ var _hmt = _hmt || [];
     }
 
     /* =========================================================
-       二、封面下滑区域：十二维度图谱
+       二、封面下滑区域：十二维度图谱（桌面端双栏跨页）
     ========================================================= */
     .content-wrap {
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 0 22px 84px;
+      padding: 0 22px calc(88px + env(safe-area-inset-bottom, 0px));
     }
 
     .dims-section {
-      padding-top: 72px;
+      padding-top: 76px;
       border-top: 1px solid var(--line);
     }
 
     .dims-intro-head {
       text-align: center;
-      margin-bottom: 46px;
+      margin-bottom: 52px;
     }
 
     .dims-intro-kicker {
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: var(--fs-micro);
       letter-spacing: 0.24em;
       text-indent: 0.24em;
-      color: var(--ink-4);
+      color: var(--ink-muted);
       margin-bottom: 10px;
     }
 
     .dims-intro-title {
       margin: 0 0 12px;
-      font-size: 22px;
+      font-size: var(--fs-section);
       font-weight: 500;
-      letter-spacing: 0.24em;
-      text-indent: 0.24em;
+      letter-spacing: 0.12em;
+      text-indent: 0.12em;
       color: var(--ink);
     }
 
     .dims-intro-sub {
       margin: 0;
-      font-size: 13.5px;
+      font-size: var(--fs-sm);
       color: var(--ink-3);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
       line-height: 1.9;
     }
 
     .stage-block {
-      margin-bottom: 36px;
+      margin-bottom: 38px;
     }
 
     .stage-header {
@@ -599,25 +738,26 @@ var _hmt = _hmt || [];
 
     .stage-name {
       flex-shrink: 0;
-      font-size: 14px;
+      font-size: var(--fs-sm);
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.08em;
       line-height: 1.5;
       color: var(--ink);
     }
 
     .stage-desc {
-      font-size: 12px;
-      color: var(--ink-4);
-      letter-spacing: 0.06em;
-      line-height: 1.5;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      line-height: 1.55;
       text-align: right;
     }
 
     .dim-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 11px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
     }
 
     @media (max-width: 620px) {
@@ -633,14 +773,7 @@ var _hmt = _hmt || [];
         margin-bottom: 14px;
       }
 
-      .stage-name {
-        font-size: 14.5px;
-        letter-spacing: 0.1em;
-      }
-
       .stage-desc {
-        font-size: 11.5px;
-        letter-spacing: 0.06em;
         text-align: left;
       }
 
@@ -654,10 +787,10 @@ var _hmt = _hmt || [];
       align-items: center;
       gap: 12px;
       width: 100%;
-      min-height: 58px;
+      min-height: 60px;
       padding: 13px 15px;
       border: 1px solid var(--line);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-ctrl);
       --sq-stroke: var(--line);
       background-color: var(--bg-card);
       text-align: left;
@@ -667,7 +800,7 @@ var _hmt = _hmt || [];
     .dim-chip:hover {
       border-color: var(--ink-2);
       --sq-stroke: var(--ink-2);
-      background-color: #FFFFFF;
+      background-color: var(--bg-card-hover);
       transform: translateY(-1px);
     }
 
@@ -680,25 +813,26 @@ var _hmt = _hmt || [];
     }
 
     .dim-chip-name {
-      font-size: 14.5px;
+      font-size: var(--fs-sm);
       font-weight: 500;
       color: var(--ink);
-      letter-spacing: 0.05em;
-      line-height: 1.35;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
     }
 
     .dim-chip-tag {
-      font-size: 11.5px;
-      color: var(--ink-4);
-      letter-spacing: 0.03em;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .dim-chip-arrow {
-      font-size: 14px;
-      color: var(--ink-4);
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
       flex: none;
       transition: transform 0.2s ease, color 0.2s ease;
     }
@@ -710,10 +844,11 @@ var _hmt = _hmt || [];
 
     .dims-tip {
       text-align: center;
-      font-size: 12px;
-      color: var(--ink-4);
-      letter-spacing: 0.1em;
-      margin: 14px 0 42px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      margin: 18px 0 44px;
     }
 
     .intro-footer {
@@ -721,7 +856,7 @@ var _hmt = _hmt || [];
       flex-direction: column;
       align-items: center;
       gap: 14px;
-      padding-top: 34px;
+      padding-top: 38px;
       border-top: 1px solid var(--line);
     }
 
@@ -734,24 +869,28 @@ var _hmt = _hmt || [];
       min-width: 176px;
       min-height: 48px;
       padding: 0 34px;
-      border: 1px solid var(--ink);
-      border-radius: var(--radius-md);
-      --sq-stroke: var(--ink);
-      background-color: var(--ink);
-      color: #FFFFFF;
-      font-size: 15px;
+      border: 1px solid var(--btn-primary-bg);
+      border-radius: var(--radius-ctrl);
+      --sq-stroke: var(--btn-primary-bg);
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      font-size: var(--fs-sm);
       font-weight: 500;
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background-color: #000000;
-      --sq-stroke: #000000;
+      background-color: var(--btn-primary-hover);
+      --sq-stroke: var(--btn-primary-hover);
     }
 
     .btn-primary:disabled {
-      opacity: 0.28;
+      background-color: transparent;
+      border-color: var(--line-strong);
+      --sq-stroke: var(--line-strong);
+      color: var(--ink-muted);
+      opacity: 0.72;
       cursor: not-allowed;
       transform: none;
     }
@@ -763,18 +902,18 @@ var _hmt = _hmt || [];
       min-height: 44px;
       padding: 0 22px;
       border: 1px solid var(--line-strong);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-ctrl);
       --sq-stroke: var(--line-strong);
       background-color: var(--bg-card);
       color: var(--ink);
-      font-size: 13.5px;
-      letter-spacing: 0.12em;
+      font-size: var(--fs-sm);
+      letter-spacing: 0.1em;
     }
 
     .btn-outline:hover:not(:disabled) {
       border-color: var(--ink);
       --sq-stroke: var(--ink);
-      background-color: #FFFFFF;
+      background-color: var(--bg-card-hover);
     }
 
     .btn-outline:disabled {
@@ -786,11 +925,11 @@ var _hmt = _hmt || [];
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 40px;
-      padding: 0 12px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      letter-spacing: 0.1em;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-ctrl);
+      font-size: var(--fs-sm);
+      letter-spacing: 0.08em;
       color: var(--ink-3);
     }
 
@@ -805,20 +944,21 @@ var _hmt = _hmt || [];
 
     .disclaimer-line {
       margin: 6px 0 0;
-      font-size: 12px;
-      color: var(--ink-4);
-      letter-spacing: 0.08em;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
       text-align: center;
       line-height: 1.8;
     }
 
     .site-copyright {
       margin: 24px 0 0;
-      font-family: "IBM Plex Mono", var(--font-song);
-      font-size: 11px;
-      color: var(--ink-4);
-      opacity: 0.85;
-      letter-spacing: 0.1em;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: var(--fs-micro);
+      color: var(--ink-muted);
+      opacity: 0.9;
+      letter-spacing: 0.08em;
       text-align: center;
       line-height: 1.8;
     }
@@ -833,7 +973,7 @@ var _hmt = _hmt || [];
     }
 
     /* =========================================================
-       三、极简折叠打赏区（首页底部 & 结果页底部共用）
+       三、极简折叠支持区（首页底部 & 结果页底部共用）
     ========================================================= */
     .reward-wrap {
       width: 100%;
@@ -852,20 +992,21 @@ var _hmt = _hmt || [];
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 34px;
-      padding: 0 18px;
+      min-height: 44px;
+      padding: 0 22px;
       border: 1px solid var(--line-strong);
       border-radius: var(--radius-pill);
       background-color: var(--bg-card);
       color: var(--ink-3);
-      font-size: 12.5px;
-      letter-spacing: 0.16em;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      letter-spacing: 0.12em;
     }
 
     .reward-toggle:hover {
       border-color: var(--ink);
       color: var(--ink);
-      background-color: #FFFFFF;
+      background-color: var(--bg-card-hover);
     }
 
     .reward-toggle[aria-expanded="true"] {
@@ -907,7 +1048,7 @@ var _hmt = _hmt || [];
 
     .reward-box {
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-card);
       --sq-stroke: var(--line);
       background-color: var(--bg-card);
       padding: 22px 18px 20px;
@@ -916,10 +1057,10 @@ var _hmt = _hmt || [];
 
     .reward-thanks {
       margin: 0 0 18px;
-      font-size: 15px;
+      font-size: var(--fs-base);
       font-weight: 500;
-      letter-spacing: 0.24em;
-      text-indent: 0.24em;
+      letter-spacing: 0.14em;
+      text-indent: 0.14em;
       color: var(--ink);
     }
 
@@ -950,9 +1091,9 @@ var _hmt = _hmt || [];
       max-width: 168px;
       aspect-ratio: 1 / 1;
       border: 1px solid var(--line);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-ctrl);
       --sq-stroke: var(--line);
-      background-color: var(--bg-paper);
+      background-color: #FAF9F6;
       padding: 6px;
       display: flex;
       align-items: center;
@@ -967,9 +1108,10 @@ var _hmt = _hmt || [];
     }
 
     .reward-label {
-      font-size: 12px;
-      color: var(--ink-3);
-      letter-spacing: 0.12em;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
     }
 
     /* =========================================================
@@ -980,28 +1122,34 @@ var _hmt = _hmt || [];
       top: 0;
       z-index: 20;
       width: 100%;
-      background-color: rgba(249, 248, 245, 0.82);
+      padding-top: env(safe-area-inset-top, 0px);
+      background-color: var(--topbar-bg);
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
     }
 
     .sub-topbar-inner {
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 18px 22px 14px;
+      padding: 8px 14px 8px 22px;
+      min-height: 54px;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
     .topbar-brand {
-      font-size: 14px;
+      font-size: var(--fs-sm);
       font-weight: 500;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.14em;
       color: var(--ink);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
       transition: opacity 0.2s ease;
     }
 
@@ -1009,38 +1157,51 @@ var _hmt = _hmt || [];
       opacity: 0.6;
     }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .topbar-meta {
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: var(--fs-micro);
       font-weight: 400;
       color: var(--ink-3);
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       font-variant-numeric: tabular-nums;
     }
 
     /* =========================================================
-       五、答题视图（选项交错入场 + 墨黑反白序号徽章）
+       五、答题视图（25 格精密刻度标尺 + 游标）
     ========================================================= */
     .quiz-body {
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 26px 22px 64px;
+      padding: 28px 22px calc(68px + env(safe-area-inset-bottom, 0px));
     }
 
     .progress-wrap {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 36px;
+      gap: 16px;
+      margin-bottom: 38px;
     }
 
-    .progress-track {
-      flex: 1;
-      height: 2px;
-      background-color: var(--line);
+    .quiz-ruler {
       position: relative;
-      overflow: hidden;
+      flex: 1;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+
+    .quiz-ruler-line {
+      position: relative;
+      width: 100%;
+      height: 1px;
+      background-color: var(--line);
     }
 
     .progress-fill {
@@ -1050,17 +1211,62 @@ var _hmt = _hmt || [];
       bottom: 0;
       width: 0;
       background-color: var(--ink);
-      transition: width 0.38s var(--ease-out);
+      transition: width 0.36s var(--ease-out);
+    }
+
+    .quiz-ticks {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .quiz-tick {
+      display: block;
+      width: 1px;
+      height: 7px;
+      background-color: var(--tick-minor);
+      transition: background-color 0.24s ease, height 0.24s var(--ease-out);
+    }
+
+    .quiz-tick.major {
+      height: 13px;
+      background-color: var(--tick-major);
+    }
+
+    .quiz-tick.done {
+      background-color: var(--ink);
+    }
+
+    .quiz-tick.current {
+      width: 1.5px;
+      height: 15px;
+      background-color: var(--ink);
+    }
+
+    .quiz-cursor {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 7px;
+      height: 7px;
+      background-color: var(--cursor-fill);
+      border: 1.5px solid var(--ink);
+      transform: translate(-50%, -50%) rotate(45deg);
+      pointer-events: none;
+      transition: left 0.36s var(--ease-out);
     }
 
     .progress-pct {
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: var(--fs-micro);
       color: var(--ink-3);
-      min-width: 38px;
+      min-width: 36px;
       text-align: right;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
     }
 
     .q-stage {
@@ -1080,15 +1286,15 @@ var _hmt = _hmt || [];
 
     .q-index {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: var(--fs-micro);
       letter-spacing: 0.24em;
-      color: var(--ink-4);
+      color: var(--ink-muted);
       margin-bottom: 12px;
     }
 
     .q-title {
       margin: 0 0 28px;
-      font-size: clamp(19px, 5vw, 24px);
+      font-size: clamp(20px, 4.6vw, 24px);
       font-weight: 500;
       line-height: 1.55;
       letter-spacing: 0.03em;
@@ -1110,12 +1316,12 @@ var _hmt = _hmt || [];
       min-height: 62px;
       padding: 16px 18px;
       border: 1px solid var(--line);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-ctrl);
       --sq-stroke: var(--line);
       --sq-stroke-w: 1;
       background-color: var(--bg-card);
       text-align: left;
-      font-size: 15px;
+      font-size: var(--fs-base);
       line-height: 1.65;
       color: var(--ink);
       animation: optStaggerIn 0.34s var(--ease-out) both;
@@ -1136,22 +1342,21 @@ var _hmt = _hmt || [];
     .opt-btn:hover {
       border-color: var(--ink-3);
       --sq-stroke: var(--ink-3);
-      background-color: #FFFFFF;
+      background-color: var(--bg-card-hover);
     }
 
-    /* 修复 G2 圆角选中态：去掉生硬直角色条，改为墨黑序号反白徽章 + 精工加粗描边 */
     .opt-btn.selected {
       border-color: var(--ink);
       --sq-stroke: var(--ink);
       --sq-stroke-w: 1.35;
-      background-color: #F4F2ED;
+      background-color: var(--bg-selected);
     }
 
     .opt-letter {
       flex: none;
       width: 22px;
       height: 22px;
-      margin-top: 2px;
+      margin-top: 3px;
       border-radius: 6px;
       border: 1px solid var(--line-strong);
       background-color: var(--bg-paper);
@@ -1159,7 +1364,7 @@ var _hmt = _hmt || [];
       align-items: center;
       justify-content: center;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: var(--fs-micro);
       font-weight: 500;
       color: var(--ink-3);
       pointer-events: none;
@@ -1172,9 +1377,9 @@ var _hmt = _hmt || [];
     }
 
     .opt-btn.selected .opt-letter {
-      background-color: var(--ink);
-      border-color: var(--ink);
-      color: #FFFFFF;
+      background-color: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
       transform: scale(1.04);
     }
 
@@ -1188,23 +1393,30 @@ var _hmt = _hmt || [];
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      margin-top: 34px;
+      margin-top: 36px;
       padding-top: 20px;
       border-top: 1px solid var(--line);
     }
 
     /* =========================================================
-       六、结果报告视图（双极光谱标尺 + SVG 十二维星图 + 滚动渐显）
+       六、结果报告视图（档案报头 + 分层去卡片化 + 桌面左图右表跨页）
     ========================================================= */
     .result-body {
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 22px 22px 84px;
+      padding: 24px 22px calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .res-narrow {
+      width: 100%;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .res-back-nav {
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .res-back-nav[hidden] {
@@ -1215,7 +1427,7 @@ var _hmt = _hmt || [];
     .reveal-block {
       opacity: 0;
       transform: translateY(14px);
-      transition: opacity 0.56s var(--ease-out), transform 0.56s var(--ease-out);
+      transition: opacity 0.54s var(--ease-out), transform 0.54s var(--ease-out);
     }
 
     .reveal-block.is-visible {
@@ -1223,28 +1435,32 @@ var _hmt = _hmt || [];
       transform: translateY(0);
     }
 
-    /* 活人感总浓度：双极光谱标尺 */
+    /* 活人感总浓度：档案报头 + 双极光谱标尺 */
     .density-box {
-      padding: 26px 0 32px;
+      padding: 18px 0 36px;
       border-bottom: 1px solid var(--line);
       text-align: center;
     }
 
-    .density-kicker {
+    .res-archive-meta {
+      display: inline-block;
       font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.26em;
-      text-indent: 0.26em;
-      color: var(--ink-4);
-      margin-bottom: 8px;
+      font-size: var(--fs-micro);
+      letter-spacing: 0.22em;
+      text-indent: 0.22em;
+      color: var(--ink-muted);
+      padding: 4px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      margin-bottom: 24px;
     }
 
     .density-label {
-      font-size: 13px;
-      letter-spacing: 0.24em;
-      text-indent: 0.24em;
+      font-size: var(--fs-sm);
+      letter-spacing: 0.14em;
+      text-indent: 0.14em;
       color: var(--ink-2);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .density-hero-readout {
@@ -1258,11 +1474,12 @@ var _hmt = _hmt || [];
 
     .density-hero-num {
       font-family: var(--font-display);
-      font-size: clamp(56px, 14vw, 76px);
+      font-size: clamp(60px, 14vw, 82px);
       font-weight: 300;
       letter-spacing: -0.02em;
       color: var(--r-theme);
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
     }
 
     .density-hero-unit {
@@ -1277,8 +1494,8 @@ var _hmt = _hmt || [];
       position: relative;
       width: 100%;
       padding-top: 12px;
-      padding-bottom: 24px;
-      margin-bottom: 8px;
+      padding-bottom: 26px;
+      margin-bottom: 10px;
     }
 
     .spectrum-track {
@@ -1286,7 +1503,7 @@ var _hmt = _hmt || [];
       width: 100%;
       height: 5px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(44, 62, 80, 0.16) 0%, rgba(24, 24, 23, 0.08) 50%, var(--r-theme-soft) 100%);
+      background: linear-gradient(90deg, rgba(67, 89, 110, 0.2) 0%, var(--line) 50%, var(--r-theme-soft) 100%);
       overflow: hidden;
     }
 
@@ -1314,12 +1531,12 @@ var _hmt = _hmt || [];
       display: block;
       width: 1px;
       height: 8px;
-      background-color: rgba(24, 24, 23, 0.16);
+      background-color: var(--tick-minor);
     }
 
     .spectrum-ticks i.major {
       height: 15px;
-      background-color: rgba(24, 24, 23, 0.34);
+      background-color: var(--tick-major);
     }
 
     .spectrum-cursor {
@@ -1328,10 +1545,10 @@ var _hmt = _hmt || [];
       left: 0%;
       width: 11px;
       height: 11px;
-      background-color: #FFFFFF;
+      background-color: var(--cursor-fill);
       border: 2px solid var(--r-theme);
       transform: translate(-50%, -50%) rotate(45deg);
-      box-shadow: 0 2px 6px rgba(24, 24, 23, 0.14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
       pointer-events: none;
       transition: left 0.85s var(--ease-out);
     }
@@ -1344,9 +1561,9 @@ var _hmt = _hmt || [];
       display: flex;
       justify-content: space-between;
       font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      color: var(--ink-4);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
     }
 
     .density-nums {
@@ -1355,8 +1572,8 @@ var _hmt = _hmt || [];
       align-items: baseline;
       gap: 10px;
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      letter-spacing: 0.06em;
+      font-size: var(--fs-caption);
+      letter-spacing: 0.08em;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
       margin-top: 2px;
@@ -1371,27 +1588,27 @@ var _hmt = _hmt || [];
     }
 
     .density-verdict {
-      margin: 14px auto 0;
+      margin: 16px auto 0;
       max-width: 540px;
-      font-size: 13.5px;
-      color: var(--ink-3);
-      letter-spacing: 0.06em;
-      line-height: 1.85;
+      font-size: var(--fs-sm);
+      color: var(--ink-2);
+      letter-spacing: 0.04em;
+      line-height: 1.9;
     }
 
     /* 主人格 Hero 区 */
     .res-hero {
-      padding: 36px 0 34px;
+      padding: 40px 0 38px;
       border-bottom: 1px solid var(--line);
       text-align: center;
     }
 
     .res-kicker {
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: var(--fs-micro);
       letter-spacing: 0.24em;
       text-indent: 0.24em;
-      color: var(--ink-4);
+      color: var(--ink-muted);
       margin-bottom: 14px;
     }
 
@@ -1406,7 +1623,7 @@ var _hmt = _hmt || [];
 
     .res-hero-title {
       margin: 0;
-      font-size: clamp(26px, 7vw, 40px);
+      font-size: clamp(28px, 6.8vw, 42px);
       font-weight: 600;
       letter-spacing: 0.06em;
       line-height: 1.25;
@@ -1419,21 +1636,15 @@ var _hmt = _hmt || [];
       font-weight: 400;
       font-style: italic;
       color: var(--r-theme);
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
     }
 
     .res-hero-tag {
-      margin: 0 0 22px;
-      font-size: 14.5px;
+      margin: 0 0 24px;
+      font-size: var(--fs-sm);
       color: var(--ink-3);
-      letter-spacing: 0.08em;
-    }
-
-    .res-hero-tag .en-mono {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      letter-spacing: 0.14em;
-      color: var(--ink-4);
+      letter-spacing: 0.05em;
     }
 
     .res-aux-list {
@@ -1447,13 +1658,14 @@ var _hmt = _hmt || [];
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 14px;
+      padding: 6px 14px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background-color: var(--bg-card);
-      font-size: 12.5px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
       color: var(--ink-2);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
     }
 
     .res-aux-pill b {
@@ -1463,73 +1675,90 @@ var _hmt = _hmt || [];
 
     .res-aux-pill .mono-pct {
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: var(--fs-micro);
       color: var(--ink-3);
     }
 
-    /* 报告分节标题 */
+    /* 报告分节标题（档案序号 + 22-26px 杂志层级） */
     .sec-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 10px;
-      margin: 42px 0 18px;
-      padding-bottom: 10px;
+      gap: 12px;
+      margin: 56px 0 24px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--line);
+    }
+
+    .sec-head-title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .sec-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-caption);
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
     }
 
     .sec-head h3 {
       margin: 0;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
+      font-size: var(--fs-section);
+      font-weight: 500;
+      letter-spacing: 0.1em;
       color: var(--ink);
+      line-height: 1.3;
     }
 
-    .sec-head span {
+    .sec-kicker {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.12em;
-      color: var(--ink-4);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.18em;
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
 
-    /* Top 3 卡片（去掉贴边直角色条，改用内置主题色短线锚点） */
+    @media (max-width: 480px) {
+      .sec-kicker {
+        display: none;
+      }
+    }
+
+    /* 01 主辅人格：主人格保留极轻卡片，辅一/辅二改为开放式杂志条目 */
     .top-cards {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 28px;
     }
 
-    .top-card {
-      padding: 20px 20px 18px;
+    .top-card.is-primary {
+      padding: 26px 24px 24px;
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      --sq-stroke: var(--line);
+      border-radius: var(--radius-card);
+      --sq-stroke: var(--line-strong);
       background-color: var(--bg-card);
     }
 
-    .top-card:first-child {
-      --sq-stroke: rgba(24, 24, 23, 0.22);
-    }
-
     .top-card-accent {
-      width: 22px;
+      width: 24px;
       height: 2px;
       border-radius: 999px;
       background-color: var(--r-theme);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .top-card-head {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
     .top-card-name {
-      font-size: 15.5px;
+      font-size: var(--fs-lg);
       font-weight: 600;
       letter-spacing: 0.04em;
       color: var(--ink);
@@ -1538,25 +1767,94 @@ var _hmt = _hmt || [];
     .top-card-role {
       margin-left: auto;
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: var(--fs-caption);
       color: var(--ink-3);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       font-variant-numeric: tabular-nums;
     }
 
-    .top-card p {
+    .top-card.is-primary p {
       margin: 0;
-      font-size: 14px;
+      font-size: var(--fs-base);
       line-height: 1.9;
       color: var(--ink-2);
     }
 
-    /* 十二维极简 SVG 星图卡片 */
+    .aux-editorial-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+
+    @media (max-width: 640px) {
+      .aux-editorial-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .aux-editorial-item {
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .aux-editorial-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .aux-editorial-idx {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1;
+      color: var(--ink-muted);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .aux-editorial-role {
+      font-family: var(--font-mono);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+    }
+
+    .aux-editorial-name-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .aux-editorial-name {
+      font-size: var(--fs-base);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .aux-editorial-item p {
+      margin: 0;
+      font-size: var(--fs-sm);
+      line-height: 1.9;
+      color: var(--ink-2);
+    }
+
+    /* 02 十二维光谱（移动端上下，桌面端左图右表跨页） */
+    .spectrum-spread {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
     .radar-card {
-      padding: 22px 14px 16px;
-      margin-bottom: 16px;
+      padding: 24px 14px 18px;
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-card);
       --sq-stroke: var(--line);
       background-color: var(--bg-card);
       text-align: center;
@@ -1565,14 +1863,14 @@ var _hmt = _hmt || [];
     .radar-svg {
       display: block;
       width: 100%;
-      max-width: 400px;
+      max-width: 440px;
       height: auto;
       margin: 0 auto;
       overflow: visible;
     }
 
     .radar-poly {
-      transform-origin: 210px 180px;
+      transform-origin: 230px 180px;
       animation: radarBloom 0.72s var(--ease-out) both;
     }
 
@@ -1600,11 +1898,11 @@ var _hmt = _hmt || [];
     }
 
     .radar-caption {
-      margin: 8px 0 0;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: var(--ink-4);
+      margin: 10px 0 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
     }
 
     /* 十二维占比手风琴 */
@@ -1616,13 +1914,13 @@ var _hmt = _hmt || [];
     .bar-row {
       border-bottom: 1px solid var(--line);
       padding: 13px 10px;
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-ctrl);
       cursor: pointer;
       transition: background-color 0.2s ease;
     }
 
     .bar-row:hover {
-      background-color: rgba(255, 255, 255, 0.72);
+      background-color: var(--bg-row-hover);
     }
 
     .bar-row-top {
@@ -1632,7 +1930,7 @@ var _hmt = _hmt || [];
     }
 
     .bar-row-name {
-      font-size: 14.5px;
+      font-size: var(--fs-sm);
       font-weight: 500;
       color: var(--ink);
       letter-spacing: 0.04em;
@@ -1640,9 +1938,9 @@ var _hmt = _hmt || [];
 
     .bar-row-en {
       font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--ink-4);
-      letter-spacing: 0.12em;
+      font-size: var(--fs-micro);
+      color: var(--ink-muted);
+      letter-spacing: 0.14em;
     }
 
     @media (max-width: 420px) {
@@ -1654,7 +1952,7 @@ var _hmt = _hmt || [];
     .bar-row-pct {
       margin-left: auto;
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: var(--fs-caption);
       color: var(--ink-2);
       font-variant-numeric: tabular-nums;
       display: inline-flex;
@@ -1663,8 +1961,8 @@ var _hmt = _hmt || [];
     }
 
     .bar-chevron {
-      font-size: 11px;
-      color: var(--ink-4);
+      font-size: var(--fs-micro);
+      color: var(--ink-muted);
       transition: transform 0.25s var(--ease-out);
     }
 
@@ -1683,7 +1981,7 @@ var _hmt = _hmt || [];
     .bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.65s var(--ease-out);
+      transition: width 0.65s var(--ease-out), background-color 0.28s ease;
     }
 
     .bar-more {
@@ -1703,60 +2001,40 @@ var _hmt = _hmt || [];
     .bar-more-inner {
       min-height: 0;
       overflow: hidden;
-      font-size: 13px;
+      font-size: var(--fs-sm);
       line-height: 1.85;
       color: var(--ink-2);
     }
 
-    /* 综合解读（去掉贴边竖条，改用内置主题短线 + 栏头） */
-    .combo-card {
-      padding: 22px 20px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      --sq-stroke: var(--line);
-      background-color: var(--bg-card);
+    /* 03 综合解读（去卡片化，左细线引文开放排版） */
+    .combo-editorial {
+      padding: 6px 0 6px 22px;
+      border-left: 2px solid var(--r-theme);
     }
 
-    .combo-head-mark {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .combo-head-rule {
-      width: 20px;
-      height: 2px;
-      border-radius: 999px;
-      background-color: var(--r-theme);
-    }
-
-    .combo-head-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      color: var(--ink-4);
-    }
-
-    .combo-card p {
-      margin: 0 0 11px;
-      font-size: 14.5px;
-      line-height: 1.9;
+    .combo-editorial p {
+      margin: 0 0 14px;
+      font-size: var(--fs-base);
+      line-height: 1.95;
       color: var(--ink);
     }
 
-    .combo-card p:last-child {
-      margin-bottom: 0;
-      font-size: 12.5px;
-      color: var(--ink-3);
+    .combo-editorial p.combo-summary {
+      margin: 18px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      color: var(--ink-muted);
       letter-spacing: 0.04em;
+      line-height: 1.75;
     }
 
-    /* 配对参考 */
+    /* 04 配对参考（保留数据对比卡片容器） */
     .pair-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 14px;
     }
 
     @media (max-width: 540px) {
@@ -1766,19 +2044,19 @@ var _hmt = _hmt || [];
     }
 
     .pair-card {
-      padding: 18px 18px;
+      padding: 20px 20px;
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-card);
       --sq-stroke: var(--line);
       background-color: var(--bg-card);
     }
 
     .pair-lab {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: var(--ink-4);
-      margin-bottom: 10px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
     }
 
     .pair-head {
@@ -1789,7 +2067,7 @@ var _hmt = _hmt || [];
     }
 
     .pair-name {
-      font-size: 15.5px;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--ink);
       letter-spacing: 0.03em;
@@ -1798,45 +2076,55 @@ var _hmt = _hmt || [];
     .pair-score {
       margin-left: auto;
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: var(--fs-base);
       font-variant-numeric: tabular-nums;
       color: var(--ink);
     }
 
     .pair-card p {
-      margin: 10px 0 0;
-      font-size: 13px;
+      margin: 12px 0 0;
+      font-size: var(--fs-sm);
       line-height: 1.8;
       color: var(--ink-2);
     }
 
     .pair-note {
-      margin: 12px 0 0;
-      font-size: 12px;
-      color: var(--ink-4);
+      margin: 14px 0 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      color: var(--ink-muted);
       line-height: 1.8;
     }
 
-    /* 底部操作栏 */
+    /* 底部操作栏（三级主次层级） */
     .result-actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 10px;
-      margin-top: 38px;
-      padding-top: 26px;
+      margin-top: 48px;
+      padding-top: 30px;
       border-top: 1px solid var(--line);
-    }
-
-    @media (max-width: 420px) {
-      .result-actions {
-        grid-template-columns: 1fr;
-      }
     }
 
     .result-actions .btn-primary,
     .result-actions .btn-outline {
       width: 100%;
       min-width: 0;
+    }
+
+    .result-actions-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .result-actions-sep {
+      color: var(--line-strong);
+      font-size: var(--fs-sm);
+      user-select: none;
     }
 
     .result-footer-block {
@@ -1853,7 +2141,7 @@ var _hmt = _hmt || [];
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: 28px 22px 80px;
+      padding: 32px 22px calc(84px + env(safe-area-inset-bottom, 0px));
     }
 
     .hist-intro {
@@ -1862,17 +2150,17 @@ var _hmt = _hmt || [];
 
     .hist-title {
       margin: 0 0 8px;
-      font-size: 24px;
+      font-size: var(--fs-section);
       font-weight: 500;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.1em;
       color: var(--ink);
     }
 
     .hist-sub {
       margin: 0;
-      font-size: 13px;
+      font-size: var(--fs-sm);
       color: var(--ink-3);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
 
     .hist-list {
@@ -1883,11 +2171,11 @@ var _hmt = _hmt || [];
     .hist-empty {
       padding: 46px 16px;
       text-align: center;
-      font-size: 13.5px;
-      color: var(--ink-4);
+      font-size: var(--fs-sm);
+      color: var(--ink-muted);
       border-bottom: 1px solid var(--line);
       line-height: 2;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
     }
 
     .hist-item {
@@ -1897,7 +2185,7 @@ var _hmt = _hmt || [];
       width: 100%;
       padding: 16px 12px;
       border-bottom: 1px solid var(--line);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-ctrl);
       text-align: left;
       transition: background-color 0.2s ease;
     }
@@ -1921,16 +2209,17 @@ var _hmt = _hmt || [];
     }
 
     .hist-item-name {
-      font-size: 15px;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--ink);
       letter-spacing: 0.04em;
     }
 
     .hist-item-meta {
-      font-size: 12px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
       color: var(--ink-3);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
     }
 
     .hist-item-right {
@@ -1944,14 +2233,14 @@ var _hmt = _hmt || [];
 
     .hist-item-date {
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink-4);
+      font-size: var(--fs-micro);
+      color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
     }
 
     .hist-item-human {
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: var(--fs-caption);
       color: var(--ink-2);
       font-variant-numeric: tabular-nums;
     }
@@ -1964,7 +2253,7 @@ var _hmt = _hmt || [];
     }
 
     /* =========================================================
-       八、弹窗通用 & 专属弹窗样式（外层 .modal-shell 承接阴影，避免被 clip-path 裁切）
+       八、弹窗通用 & 专属弹窗样式
     ========================================================= */
     .modal-backdrop {
       position: fixed;
@@ -1974,7 +2263,7 @@ var _hmt = _hmt || [];
       align-items: center;
       justify-content: center;
       padding: 22px;
-      background-color: rgba(24, 24, 23, 0.34);
+      background-color: var(--backdrop-bg);
       -webkit-backdrop-filter: blur(6px);
       backdrop-filter: blur(6px);
     }
@@ -1992,7 +2281,7 @@ var _hmt = _hmt || [];
     .modal-shell {
       width: 100%;
       max-width: 430px;
-      filter: drop-shadow(0 24px 48px rgba(24, 24, 23, 0.14));
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.18));
       animation: modalLift 0.32s var(--ease-out);
     }
 
@@ -2034,21 +2323,21 @@ var _hmt = _hmt || [];
       overflow-y: auto;
       background-color: var(--bg-card);
       border: 1px solid var(--line-strong);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-modal);
       --sq-stroke: var(--line-strong);
       padding: 28px 24px 26px;
     }
 
     .modal-close {
       position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 34px;
-      height: 34px;
+      top: 8px;
+      right: 8px;
+      width: 44px;
+      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: var(--fs-lg);
       color: var(--ink-3);
       line-height: 1;
     }
@@ -2061,38 +2350,38 @@ var _hmt = _hmt || [];
       display: flex;
       align-items: center;
       gap: 11px;
-      padding-right: 28px;
+      padding-right: 32px;
       margin-bottom: 6px;
     }
 
     .dim-modal-name {
       margin: 0;
-      font-size: 21px;
+      font-size: var(--fs-lg);
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--ink);
     }
 
     .dim-modal-en {
       margin: 0 0 16px;
       font-family: var(--font-mono);
-      font-size: 10.5px;
+      font-size: var(--fs-micro);
       letter-spacing: 0.24em;
-      color: var(--ink-4);
+      color: var(--ink-muted);
     }
 
     .dim-modal-tag {
-      margin: 0 0 12px;
-      font-size: 13.5px;
+      margin: 0 0 14px;
+      font-size: var(--fs-sm);
       color: var(--ink);
-      letter-spacing: 0.06em;
-      padding-left: 10px;
+      letter-spacing: 0.04em;
+      padding-left: 11px;
       border-left: 2px solid var(--ink);
     }
 
     .dim-modal-desc {
       margin: 0;
-      font-size: 14px;
+      font-size: var(--fs-sm);
       line-height: 1.95;
       color: var(--ink-2);
     }
@@ -2100,14 +2389,14 @@ var _hmt = _hmt || [];
     /* 确认弹窗 */
     .confirm-title {
       margin: 0 0 10px;
-      font-size: 17px;
+      font-size: var(--fs-lg);
       font-weight: 600;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
     }
 
     .confirm-desc {
       margin: 0 0 22px;
-      font-size: 13.5px;
+      font-size: var(--fs-sm);
       color: var(--ink-3);
       line-height: 1.8;
     }
@@ -2125,9 +2414,10 @@ var _hmt = _hmt || [];
 
     .poster-modal-tip {
       margin: 0 0 14px;
-      font-size: 12.5px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
       color: var(--ink-3);
-      letter-spacing: 0.08em;
+      letter-spacing: 0.04em;
     }
 
     .poster-preview-img {
@@ -2137,7 +2427,7 @@ var _hmt = _hmt || [];
       height: auto;
       object-fit: contain;
       border: 1px solid var(--line);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-ctrl);
       margin-bottom: 16px;
     }
 
@@ -2146,21 +2436,21 @@ var _hmt = _hmt || [];
       position: relative;
       padding: 42px 28px 34px;
       text-align: center;
-      border: 1px solid rgba(24, 24, 23, 0.14);
-      border-radius: var(--radius-xl);
-      --sq-stroke: rgba(24, 24, 23, 0.14);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-modal);
+      --sq-stroke: var(--line-strong);
       background-color: var(--bg-card);
       background-image: radial-gradient(
         circle at 50% 24%,
-        rgba(249, 248, 245, 0.96) 0%,
-        rgba(255, 255, 255, 1) 72%
+        var(--bg-paper) 0%,
+        var(--bg-card) 72%
       );
     }
 
     .badge-inner-frame {
       position: absolute;
       inset: 10px;
-      border: 1px solid rgba(24, 24, 23, 0.065);
+      border: 1px solid var(--frame-line);
       pointer-events: none;
     }
 
@@ -2171,14 +2461,14 @@ var _hmt = _hmt || [];
       pointer-events: none;
     }
 
-    .badge-tick.tl { top: -1px; left: -1px; border-top: 1px solid rgba(24, 24, 23, 0.36); border-left: 1px solid rgba(24, 24, 23, 0.36); }
-    .badge-tick.tr { top: -1px; right: -1px; border-top: 1px solid rgba(24, 24, 23, 0.36); border-right: 1px solid rgba(24, 24, 23, 0.36); }
-    .badge-tick.bl { bottom: -1px; left: -1px; border-bottom: 1px solid rgba(24, 24, 23, 0.36); border-left: 1px solid rgba(24, 24, 23, 0.36); }
-    .badge-tick.br { bottom: -1px; right: -1px; border-bottom: 1px solid rgba(24, 24, 23, 0.36); border-right: 1px solid rgba(24, 24, 23, 0.36); }
+    .badge-tick.tl { top: -1px; left: -1px; border-top: 1px solid var(--frame-tick); border-left: 1px solid var(--frame-tick); }
+    .badge-tick.tr { top: -1px; right: -1px; border-top: 1px solid var(--frame-tick); border-right: 1px solid var(--frame-tick); }
+    .badge-tick.bl { bottom: -1px; left: -1px; border-bottom: 1px solid var(--frame-tick); border-left: 1px solid var(--frame-tick); }
+    .badge-tick.br { bottom: -1px; right: -1px; border-bottom: 1px solid var(--frame-tick); border-right: 1px solid var(--frame-tick); }
 
     .badge-close {
-      top: 14px;
-      right: 14px;
+      top: 10px;
+      right: 10px;
       z-index: 2;
     }
 
@@ -2193,22 +2483,22 @@ var _hmt = _hmt || [];
     .badge-ornament-line {
       width: 24px;
       height: 1px;
-      background-color: rgba(24, 24, 23, 0.16);
+      background-color: var(--tick-minor);
     }
 
     .badge-ornament-diamond {
       width: 5px;
       height: 5px;
-      border: 1px solid rgba(24, 24, 23, 0.45);
+      border: 1px solid var(--tick-major);
       transform: rotate(45deg);
     }
 
     .badge-title {
       margin: 0;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
+      font-size: var(--fs-section);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-indent: 0.14em;
       color: var(--ink);
       line-height: 1.4;
     }
@@ -2217,47 +2507,48 @@ var _hmt = _hmt || [];
       width: 28px;
       height: 1px;
       margin: 18px auto 16px;
-      background-color: rgba(24, 24, 23, 0.18);
+      background-color: var(--line-strong);
     }
 
     .badge-sub {
       margin: 0 0 8px;
-      font-size: 13.5px;
+      font-size: var(--fs-sm);
       font-weight: 400;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.05em;
       color: var(--ink-2);
       line-height: 1.7;
     }
 
     .badge-meta {
       margin: 0 0 26px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: var(--fs-caption);
       font-weight: 400;
-      letter-spacing: 0.12em;
-      color: var(--ink-4);
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
       line-height: 1.6;
     }
 
     .badge-dismiss {
-      min-height: 38px;
+      min-height: 44px;
       padding: 0 32px;
-      font-size: 13px;
-      letter-spacing: 0.22em;
-      text-indent: 0.22em;
+      font-size: var(--fs-sm);
+      letter-spacing: 0.16em;
+      text-indent: 0.16em;
     }
 
     /* 底部 Toast 轻提示 */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 34px;
+      bottom: calc(34px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%) translateY(14px);
       z-index: 200;
-      background-color: var(--ink);
-      color: #FFFFFF;
-      font-size: 13px;
-      letter-spacing: 0.08em;
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      font-family: var(--font-sans);
+      font-size: var(--fs-sm);
+      letter-spacing: 0.04em;
       padding: 10px 20px;
       border-radius: var(--radius-pill);
       opacity: 0;
@@ -2270,6 +2561,116 @@ var _hmt = _hmt || [];
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       九、桌面端编辑部跨页版式（>= 1024px）
+    ========================================================= */
+    @media (min-width: 1024px) {
+      .sub-topbar-inner {
+        max-width: 100%;
+        padding: 10px 44px 10px 48px;
+      }
+
+      .content-wrap {
+        max-width: 1080px;
+        padding: 0 48px 96px;
+      }
+
+      .dims-intro-head {
+        margin-bottom: 64px;
+      }
+
+      .stage-block {
+        display: grid;
+        grid-template-columns: 224px minmax(0, 1fr);
+        gap: 36px;
+        align-items: start;
+        padding-top: 28px;
+        margin-bottom: 40px;
+        border-top: 1px solid var(--line);
+      }
+
+      .stage-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding-bottom: 0;
+        margin-bottom: 0;
+        border-bottom: none;
+      }
+
+      .stage-desc {
+        text-align: left;
+      }
+
+      .result-body {
+        max-width: 1080px;
+        padding: 28px 48px 96px;
+      }
+
+      .res-spread {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .spectrum-spread {
+        display: grid;
+        grid-template-columns: minmax(390px, 440px) minmax(0, 1fr);
+        gap: 44px;
+        align-items: start;
+      }
+
+      .spectrum-spread .radar-card {
+        position: sticky;
+        top: 86px;
+      }
+    }
+
+    /* 系统减弱动态效果偏好适配 */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .screen,
+      .quiz-body,
+      .result-body,
+      .history-body,
+      .hero-corner-tag,
+      .hero-theme-toggle,
+      .hero-title,
+      .hero-sub-en,
+      .hero-guide-line,
+      .hero-btn-shell,
+      .hero-start-note,
+      .hero-down-svg,
+      .q-stage,
+      .opt-btn,
+      .radar-poly,
+      .modal-backdrop,
+      .modal-shell {
+        animation: none !important;
+      }
+
+      .reveal-block {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      .density-bar-fill,
+      .spectrum-cursor,
+      .quiz-cursor,
+      .progress-fill,
+      .bar-fill,
+      .bar-more,
+      .reward-panel,
+      .hero-start-btn .btn-ink-fill,
+      .interactive,
+      .toast {
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -2288,19 +2689,41 @@ var _hmt = _hmt || [];
         <span class="hero-corner-tag tl">ARCHIVE · NO.01</span>
         <span class="hero-corner-tag tr">12 DIMENSIONS</span>
         <span class="hero-corner-tag bl">SILICON / CARBON</span>
-        <span class="hero-corner-tag br">25 SLICES</span>
+        <span class="hero-corner-tag br">25 QUESTIONS</span>
       </div>
+
+      <!-- 封面顶中极简“夜墨 / 宣纸”切换 -->
+      <button type="button" class="theme-toggle-btn hero-theme-toggle" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
+        <span class="theme-toggle-pill">
+          <svg class="theme-icon-svg icon-moon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-svg icon-sun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <line x1="12" y1="2" x2="12" y2="4.5"></line>
+            <line x1="12" y1="19.5" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4.5" y2="12"></line>
+            <line x1="19.5" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+          </svg>
+          <span class="theme-toggle-label">夜墨</span>
+        </span>
+      </button>
 
       <div class="hero-center">
         <h1 class="hero-title">伪人测试</h1>
-        <p class="hero-sub-en">HUMANITY DENSITY INDEX</p>
+        <p class="hero-sub-en">CARBON PURITY INDEX</p>
         <div class="hero-guide-line" aria-hidden="true"></div>
         <div class="hero-btn-shell">
           <button id="heroStartBtn" type="button" class="hero-start-btn interactive">
             <span class="btn-ink-fill" aria-hidden="true"></span>
-            测试
+            开始测试
           </button>
         </div>
+        <p class="hero-start-note">25 道题目 · 约 2 分钟</p>
       </div>
 
       <button id="scrollDownBtn" type="button" class="hero-down-btn" aria-label="向下查看十二维度介绍">
@@ -2317,7 +2740,7 @@ var _hmt = _hmt || [];
         <div class="dims-intro-head">
           <div class="dims-intro-kicker">SPECTRUM ATLAS · 01 — 12</div>
           <h2 class="dims-intro-title">十二维度图谱</h2>
-          <p class="dims-intro-sub">从冷峻算力到烟火血肉，共 25 道日常切片，测算你的伪人与活人浓度。</p>
+          <p class="dims-intro-sub">从冷峻算力到烟火血肉，共 25 道题目，测算你的碳基纯度。</p>
         </div>
 
         <div id="stageList"></div>
@@ -2328,10 +2751,10 @@ var _hmt = _hmt || [];
           <div id="introHistWrap"></div>
           <p class="disclaimer-line">仅供娱乐 · 数据仅存于本地浏览器</p>
 
-          <!-- 首页底部折叠打赏区 -->
+          <!-- 首页底部折叠支持区 -->
           <div class="reward-wrap">
             <button id="introRewardToggleBtn" type="button" class="reward-toggle interactive" aria-expanded="false" aria-controls="introRewardPanel">
-              <span>打赏</span>
+              <span>支持作者</span>
               <svg class="reward-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="2.5 4.5 6 8 9.5 4.5"></polyline>
               </svg>
@@ -2339,17 +2762,17 @@ var _hmt = _hmt || [];
             <div id="introRewardPanel" class="reward-panel" aria-hidden="true">
               <div class="reward-panel-inner">
                 <div class="reward-box">
-                  <p class="reward-thanks">谢谢大佬</p>
+                  <p class="reward-thanks">感谢支持</p>
                   <div class="reward-grid">
                     <figure class="reward-item">
                       <div class="reward-img-box">
-                        <img src="./20778.jpg" alt="支付宝收款码" class="reward-img" data-fallback="alipay" />
+                        <img src="./20778.jpg" alt="支付宝收款码" class="reward-img" data-fallback="alipay" loading="lazy" width="168" height="168" />
                       </div>
                       <figcaption class="reward-label">支付宝</figcaption>
                     </figure>
                     <figure class="reward-item">
                       <div class="reward-img-box">
-                        <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" />
+                        <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" loading="lazy" width="168" height="168" />
                       </div>
                       <figcaption class="reward-label">微信赞赏</figcaption>
                     </figure>
@@ -2365,20 +2788,30 @@ var _hmt = _hmt || [];
   </section>
 
   <!-- =========================================================
-       视图 2：25 题答题视图
+       视图 2：25 题答题视图（25 格精密刻度标尺）
   ========================================================= -->
   <section id="screen-quiz" class="screen">
     <div class="sub-topbar">
       <div class="sub-topbar-inner">
         <button id="quizBrandBtn" type="button" class="topbar-brand">伪人测试</button>
-        <span id="quizCount" class="topbar-meta">01 / 25</span>
+        <div class="topbar-right">
+          <span id="quizCount" class="topbar-meta">01 / 25</span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
+            <svg class="theme-icon-svg icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <svg class="theme-icon-svg icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="quiz-body">
       <div class="progress-wrap">
-        <div class="progress-track">
-          <div id="quizBar" class="progress-fill"></div>
+        <div class="quiz-ruler" id="quizRuler" aria-hidden="true">
+          <div class="quiz-ruler-line">
+            <div id="quizBar" class="progress-fill"></div>
+          </div>
+          <div id="quizTicks" class="quiz-ticks"></div>
+          <div id="quizCursor" class="quiz-cursor"></div>
         </div>
         <span id="quizPct" class="progress-pct">0%</span>
       </div>
@@ -2404,19 +2837,25 @@ var _hmt = _hmt || [];
     <div class="sub-topbar">
       <div class="sub-topbar-inner">
         <button id="resBrandBtn" type="button" class="topbar-brand">伪人测试</button>
-        <span class="topbar-meta">DENSITY REPORT</span>
+        <div class="topbar-right">
+          <span class="topbar-meta">PURITY REPORT</span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
+            <svg class="theme-icon-svg icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <svg class="theme-icon-svg icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="result-body">
-      <div id="resBackHistWrap" class="res-back-nav" hidden>
+      <div id="resBackHistWrap" class="res-back-nav res-narrow" hidden>
         <button id="resBackHistBtn" type="button" class="btn-text interactive">← 返回过往记录</button>
       </div>
 
-      <!-- 活人感总浓度：双极光谱标尺 -->
-      <div class="density-box">
-        <div class="density-kicker">CARBON DENSITY INDEX</div>
-        <div class="density-label">活人感总浓度</div>
+      <!-- 活人感总浓度：档案报头 + 双极光谱标尺 -->
+      <div class="density-box res-narrow">
+        <div id="resArchiveMeta" class="res-archive-meta">REPORT NO. #0000 · 2026.01.01</div>
+        <div class="density-label">碳基纯度</div>
         <div class="density-hero-readout">
           <span id="densityBigNum" class="density-hero-num">0</span>
           <span class="density-hero-unit">%</span>
@@ -2448,62 +2887,79 @@ var _hmt = _hmt || [];
       </div>
 
       <!-- 主人格 Hero -->
-      <div id="resHero" class="res-hero"></div>
+      <div id="resHero" class="res-hero res-narrow"></div>
 
-      <!-- Top 3 深度解读 -->
-      <div class="reveal-block">
+      <!-- 01 主辅人格（分层去卡片化） -->
+      <div class="reveal-block res-narrow">
         <div class="sec-head">
-          <h3>主辅人格</h3>
-          <span>TOP 03</span>
+          <div class="sec-head-title">
+            <span class="sec-num">01</span>
+            <h3>主辅人格</h3>
+          </div>
+          <span class="sec-kicker">TOP 03 PERSONA</span>
         </div>
         <div id="resTopCards" class="top-cards"></div>
       </div>
 
-      <!-- 十二维占比 + 极简 SVG 星图 -->
-      <div class="reveal-block">
+      <!-- 02 十二维光谱（桌面端左图右表并排跨页） -->
+      <div class="reveal-block res-spread">
         <div class="sec-head">
-          <h3>十二维占比</h3>
-          <span>SPECTRUM · 轻点展开</span>
+          <div class="sec-head-title">
+            <span class="sec-num">02</span>
+            <h3>十二维光谱</h3>
+          </div>
+          <span class="sec-kicker">TWELVE DIMENSIONS</span>
         </div>
-        <div id="resRadarWrap" class="radar-card"></div>
-        <div id="resBars" class="bars-list"></div>
+        <div class="spectrum-spread">
+          <div id="resRadarWrap" class="radar-card"></div>
+          <div id="resBars" class="bars-list"></div>
+        </div>
       </div>
 
-      <!-- 综合解读 -->
-      <div class="reveal-block">
+      <!-- 03 综合解读（引文式开放排版） -->
+      <div class="reveal-block res-narrow">
         <div class="sec-head">
-          <h3>综合解读</h3>
-          <span>MAIN × AUX</span>
+          <div class="sec-head-title">
+            <span class="sec-num">03</span>
+            <h3>综合解读</h3>
+          </div>
+          <span class="sec-kicker">SYNTHESIS</span>
         </div>
-        <div id="resCombo" class="combo-card"></div>
+        <div id="resCombo" class="combo-editorial"></div>
       </div>
 
-      <!-- 配对参考 -->
-      <div class="reveal-block">
+      <!-- 04 配对参考 -->
+      <div class="reveal-block res-narrow">
         <div class="sec-head">
-          <h3>配对参考</h3>
-          <span>BEST / FRICTION</span>
+          <div class="sec-head-title">
+            <span class="sec-num">04</span>
+            <h3>配对参考</h3>
+          </div>
+          <span class="sec-kicker">COMPATIBILITY</span>
         </div>
         <div id="resPairs" class="pair-grid"></div>
         <p class="pair-note">适配度由你的十二维完整占比与各维相处舒适度加权折算，仅描述日常同频程度，无优劣之分。</p>
       </div>
 
-      <!-- 操作按钮组 -->
-      <div class="reveal-block">
+      <!-- 操作按钮组（三级主次层级） -->
+      <div class="reveal-block res-narrow">
         <div class="result-actions">
           <button id="resPosterBtn" type="button" class="btn-primary interactive">保存结果海报</button>
           <button id="resCopyBtn" type="button" class="btn-outline interactive">复制结果文字</button>
-          <button id="resHistBtn" type="button" class="btn-outline interactive">查看过往结果</button>
-          <button id="resRetestBtn" type="button" class="btn-outline interactive">重新测一次</button>
+          <div class="result-actions-links">
+            <button id="resHistBtn" type="button" class="btn-text interactive">过往记录</button>
+            <span class="result-actions-sep" aria-hidden="true">·</span>
+            <button id="resRetestBtn" type="button" class="btn-text interactive">重新测试</button>
+          </div>
         </div>
 
-        <!-- 底部免责与折叠打赏 -->
+        <!-- 底部免责与折叠支持区 -->
         <div class="result-footer-block">
           <p class="disclaimer-line">仅供娱乐 · 数据仅存于本地浏览器</p>
 
           <div class="reward-wrap">
             <button id="rewardToggleBtn" type="button" class="reward-toggle interactive" aria-expanded="false" aria-controls="rewardPanel">
-              <span>打赏</span>
+              <span>支持作者</span>
               <svg class="reward-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="2.5 4.5 6 8 9.5 4.5"></polyline>
               </svg>
@@ -2511,17 +2967,17 @@ var _hmt = _hmt || [];
             <div id="rewardPanel" class="reward-panel" aria-hidden="true">
               <div class="reward-panel-inner">
                 <div class="reward-box">
-                  <p class="reward-thanks">谢谢大佬</p>
+                  <p class="reward-thanks">感谢支持</p>
                   <div class="reward-grid">
                     <figure class="reward-item">
                       <div class="reward-img-box">
-                        <img src="./20778.jpg" alt="支付宝收款码" class="reward-img" data-fallback="alipay" />
+                        <img src="./20778.jpg" alt="支付宝收款码" class="reward-img" data-fallback="alipay" loading="lazy" width="168" height="168" />
                       </div>
                       <figcaption class="reward-label">支付宝</figcaption>
                     </figure>
                     <figure class="reward-item">
                       <div class="reward-img-box">
-                        <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" />
+                        <img src="./20776.png" alt="微信赞赏码" class="reward-img" data-fallback="wechat" loading="lazy" width="168" height="168" />
                       </div>
                       <figcaption class="reward-label">微信赞赏</figcaption>
                     </figure>
@@ -2543,7 +2999,13 @@ var _hmt = _hmt || [];
     <div class="sub-topbar">
       <div class="sub-topbar-inner">
         <button id="histBrandBtn" type="button" class="topbar-brand">伪人测试</button>
-        <span id="histCount" class="topbar-meta">0 RECORDS</span>
+        <div class="topbar-right">
+          <span id="histCount" class="topbar-meta">0 RECORDS</span>
+          <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
+            <svg class="theme-icon-svg icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            <svg class="theme-icon-svg icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -2648,7 +3110,7 @@ var _hmt = _hmt || [];
       'use strict';
 
       /* =========================================================
-         一、十二维度定义 & 四阶段光谱（基础数据原封不动）
+         一、十二维度定义（传统矿物颜料明度锁定 + 夜墨暗色配对色）
       ========================================================= */
       const DIMS = {
         gpt: {
@@ -2656,7 +3118,8 @@ var _hmt = _hmt || [];
           short: 'GPT',
           en: 'STANDARD',
           tag: '总分总结构，严谨且无死角',
-          color: '#34495E',
+          color: '#43596E',
+          darkColor: '#829DB8',
           desc: '你像 ChatGPT 一样严谨标准。面对任何混乱，本能地先拆解出总分总结构与客观要点，极度克制、从不失控。生活里你是无可挑剔的解决方案提供者，但也总有人忘记你也有情绪电量耗尽的时候。'
         },
         deepseek: {
@@ -2664,7 +3127,8 @@ var _hmt = _hmt || [];
           short: 'DeepSeek',
           en: 'THINK',
           tag: '静默折叠，展开十万字底层逻辑',
-          color: '#2C3E50',
+          color: '#3D4E70',
+          darkColor: '#8598BD',
           desc: '像 DeepSeek 的思维链一样，你大半的波澜壮阔都发生在沉默的后台。遇事不会立刻下结论，而是在内心推导因果脉络与本质动机。表面看似冷峻少言，内里全靠清醒的理性来守护自己的秩序。'
         },
         cruise: {
@@ -2672,7 +3136,8 @@ var _hmt = _hmt || [];
           short: '巡航者',
           en: 'POWER SAVER',
           tag: '肉身走流程，灵魂后台休眠',
-          color: '#5E6B7A',
+          color: '#58636E',
+          darkColor: '#94A0AD',
           desc: '把节能生存演练成了日常艺术。打卡、点头、例行寒暄全交给系统脚本托管，身体在社会流程里运转，灵魂早已切到后台挂机。这种低能耗距离感，是你用来保护内心纯粹火苗的最佳护盾。'
         },
         doubao: {
@@ -2680,7 +3145,8 @@ var _hmt = _hmt || [];
           short: '豆包',
           en: 'DAILY',
           tag: '情绪价值拉满，懂你的碎碎念',
-          color: '#C86D52',
+          color: '#A45C46',
+          darkColor: '#D48A72',
           desc: '像豆包一样毫无居高临下的爹味，说话自带生活气与暖心温度。擅长接住别人的负面情绪，靠几句大白话和烂梗就能让场子暖起来。虽然偶尔显得大大咧咧，但胜在有问必答、最让人安心。'
         },
         claude: {
@@ -2688,7 +3154,8 @@ var _hmt = _hmt || [];
           short: 'Claude',
           en: 'NUANCE',
           tag: '字斟句酌，高敏而克制的文学灵魂',
-          color: '#7D5A68',
+          color: '#7C5464',
+          darkColor: '#BA8B9E',
           desc: '类似 Claude 的细腻文风与高阶共情力。对言下之意与隐蔽委屈极为敏感，说话字斟句酌，既怕刺伤他人，又保有自我的精神界线。你的活人感，恰恰来自这份懂得轻声细语的克制体温。'
         },
         mimic: {
@@ -2696,7 +3163,8 @@ var _hmt = _hmt || [];
           short: '拟态者',
           en: 'SOCIAL BATTERY',
           tag: '表面社交达人，电量肉眼狂掉',
-          color: '#4A6B82',
+          color: '#436875',
+          darkColor: '#7DA6B5',
           desc: '靠后天海量观察练出了一套滴水不漏的社交营业礼仪。聚会里你能稳稳接话、笑容恰到好处，但后台每分每秒都在高负荷耗电。一旦回家关门，主板烫得发慌，必须彻底独处才能充回电。'
         },
         glitch: {
@@ -2704,7 +3172,8 @@ var _hmt = _hmt || [];
           short: '野生乱码',
           en: 'GLITCH',
           tag: '精神状态美丽，专治各种逻辑',
-          color: '#8A5678',
+          color: '#7E4F74',
+          darkColor: '#BC89B1',
           desc: '以反逻辑和抽象对抗世界的规训。面对荒诞的日常，你既不顺从也不内耗，直接甩出一个匪夷所思的表情包或胡话。野生而随性，别人猜不透你的套路，因为连你自己都不按常理出牌。'
         },
         offline: {
@@ -2712,7 +3181,8 @@ var _hmt = _hmt || [];
           short: '离线隐士',
           en: 'OFFLINE',
           tag: '消息免打扰，赛博人间蒸发',
-          color: '#677166',
+          color: '#526A57',
+          darkColor: '#89A890',
           desc: '天生自带赛博防沉迷屏障。消息免打扰是常态，周末能把手机静音扔在一旁一整天。你并非孤僻冷漠，只是清醒地把物理感知与算法噪音隔开，在自留地里发呆、散步、过踏实日子。'
         },
         patch: {
@@ -2720,7 +3190,8 @@ var _hmt = _hmt || [];
           short: '补丁师',
           en: 'HOTFIX',
           tag: '边崩边修，凑合能跑就行',
-          color: '#7D6B4E',
+          color: '#7A6545',
+          darkColor: '#B59E7A',
           desc: '人生信条就是“能跑就行，漏水当场贴胶带”。遇到突发状况先深呼吸骂一句，随后认命掏出备用方案连夜补救。嘴里天天喊着要完蛋，手上抢救的速度比谁都快，是韧性拉满的实干派。'
         },
         overflow: {
@@ -2728,7 +3199,8 @@ var _hmt = _hmt || [];
           short: '感性潮汐',
           en: 'OVERFLOW',
           tag: '阀门松弛，一碰就拧开',
-          color: '#B56357',
+          color: '#9E534E',
+          darkColor: '#D18580',
           desc: '全身都是纤细的神经末梢。看催泪短片会哭、吃到好东西会两眼放光、受了委屈眼眶立刻就红。冰冷代码能压制波动，你却毫无顾忌地暴露每一种喜怒哀乐，把鲜活的喜悲洒得满地都是。'
         },
         ruins: {
@@ -2736,7 +3208,8 @@ var _hmt = _hmt || [];
           short: '拾荒者',
           en: 'MEMORY KEEPER',
           tag: '揣着旧裂痕，照常往前走',
-          color: '#696059',
+          color: '#6E6156',
+          darkColor: '#A89A8E',
           desc: 'AI 从不留下遗憾，但你心里塞满了陈年划痕与舍不得删的备忘录。几年前的一句告别、一次错过的约定，都会在深夜重新占满内存。你带着修修补补的旧伤继续日常，粗糙却格外动人。'
         },
         carbon: {
@@ -2744,8 +3217,9 @@ var _hmt = _hmt || [];
           short: '烟火活人',
           en: 'CARBON',
           tag: '烟火人间，自带滚烫体温',
-          color: '#A85E40',
-          desc: '活人感浓度的绝对天花板。对物理世界爱得深沉：刚出锅的烤红薯、暴雨后的泥土腥气、傍晚晚霞和朋友碰杯的脆响。不靠任何算力推演，单凭滚烫的心跳就能把日子过得热气腾腾。'
+          color: '#9C573B',
+          darkColor: '#CF886B',
+          desc: '碳基纯度的绝对天花板。对物理世界爱得深沉：刚出锅的烤红薯、暴雨后的泥土腥气、傍晚晚霞和朋友碰杯的脆响。不靠任何算力推演，单凭滚烫的心跳就能把日子过得热气腾腾。'
         }
       };
 
@@ -3012,9 +3486,10 @@ var _hmt = _hmt || [];
       ];
 
       /* =========================================================
-         三、状态与工具函数（含沙盒内存降级存储）
+         三、状态与工具函数（含夜墨主题与沙盒内存降级存储）
       ========================================================= */
       const HKEY = 'weiren_test_history_v2';
+      const THEME_KEY = 'weiren_theme_pref';
       let memHistory = [];
       let refreshSquircles = function () {};
       let revealObserver = null;
@@ -3025,11 +3500,22 @@ var _hmt = _hmt || [];
         advanceTimer: null,
         quizStartTime: 0,
         currentResult: null,
+        currentModalDim: null,
         posterDataUrl: null,
         countUpRafs: []
       };
 
       const $ = (sel) => document.querySelector(sel);
+
+      function isDarkTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
+      }
+
+      function getDimColor(key) {
+        const d = DIMS[key];
+        if (!d) return '#43596E';
+        return isDarkTheme() ? d.darkColor : d.color;
+      }
 
       let toastTimer = null;
       function showToast(msg) {
@@ -3068,7 +3554,67 @@ var _hmt = _hmt || [];
       }
 
       function dotStyle(color) {
-        return 'background:' + color + ';--dot-ring:' + hexToRgba(color, 0.16);
+        return 'background:' + color + ';--dot-ring:' + hexToRgba(color, isDarkTheme() ? 0.24 : 0.16);
+      }
+
+      /* 夜墨 / 宣纸主题切换与全站动态色同步 */
+      function syncDynamicThemeColors() {
+        const dark = isDarkTheme();
+        const meta = $('#metaThemeColor');
+        if (meta) meta.setAttribute('content', dark ? '#161614' : '#F9F8F5');
+
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(dark));
+          btn.setAttribute('aria-label', dark ? '切换宣纸浅色模式' : '切换夜墨暗色模式');
+          const lab = btn.querySelector('.theme-toggle-label');
+          if (lab) lab.textContent = dark ? '宣纸' : '夜墨';
+        });
+
+        document.querySelectorAll('[data-dim-dot]').forEach((el) => {
+          const c = getDimColor(el.getAttribute('data-dim-dot'));
+          el.style.backgroundColor = c;
+          el.style.setProperty('--dot-ring', hexToRgba(c, dark ? 0.24 : 0.16));
+        });
+
+        document.querySelectorAll('[data-dim-bar]').forEach((el) => {
+          el.style.backgroundColor = getDimColor(el.getAttribute('data-dim-bar'));
+        });
+
+        if (state.currentModalDim && $('#dimModal').classList.contains('on')) {
+          const mc = getDimColor(state.currentModalDim);
+          const dot = $('#dimModalDot');
+          dot.style.backgroundColor = mc;
+          dot.style.setProperty('--dot-ring', hexToRgba(mc, dark ? 0.24 : 0.16));
+          $('#dimModalTag').style.borderLeftColor = mc;
+        }
+
+        if (state.currentResult) {
+          const k1 = state.currentResult.ranked[0];
+          const tc = getDimColor(k1);
+          document.body.style.setProperty('--r-theme', tc);
+          document.body.style.setProperty('--r-theme-soft', hexToRgba(tc, dark ? 0.34 : 0.24));
+          const radarWrap = $('#resRadarWrap');
+          if (radarWrap && radarWrap.innerHTML) {
+            radarWrap.innerHTML = buildRadarSvg(state.currentResult, tc);
+            bindRadarLabelClicks(radarWrap);
+          }
+        }
+      }
+
+      function setTheme(theme, persist) {
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        if (persist) {
+          try { window.localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+        }
+        syncDynamicThemeColors();
+      }
+
+      function toggleTheme() {
+        setTheme(isDarkTheme() ? 'light' : 'dark', true);
       }
 
       function cancelCountUps() {
@@ -3076,7 +3622,15 @@ var _hmt = _hmt || [];
         state.countUpRafs = [];
       }
 
+      function prefersReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
+
       function animateValue(target, duration, onUpdate) {
+        if (prefersReducedMotion()) {
+          onUpdate(target);
+          return;
+        }
         const start = performance.now();
         function step(now) {
           const p = Math.min(1, (now - start) / duration);
@@ -3156,7 +3710,7 @@ var _hmt = _hmt || [];
         });
       }
 
-      /* 全局水波纹 + 轻震动反馈 */
+      /* 轻触觉震动反馈 */
       function bindRippleFeedback() {
         document.addEventListener('pointerdown', (e) => {
           const target = e.target.closest('.interactive');
@@ -3164,17 +3718,6 @@ var _hmt = _hmt || [];
           if (navigator.vibrate) {
             try { navigator.vibrate(8); } catch (err) {}
           }
-          const rect = target.getBoundingClientRect();
-          const size = Math.max(rect.width, rect.height);
-          const dot = document.createElement('span');
-          const isDark = target.classList.contains('btn-primary');
-          dot.className = 'ripple-dot' + (isDark ? ' light' : '');
-          dot.style.width = size + 'px';
-          dot.style.height = size + 'px';
-          dot.style.left = (e.clientX - rect.left - size / 2) + 'px';
-          dot.style.top = (e.clientY - rect.top - size / 2) + 'px';
-          target.appendChild(dot);
-          setTimeout(() => dot.remove(), 580);
         });
       }
 
@@ -3194,7 +3737,7 @@ var _hmt = _hmt || [];
           revealObserver.disconnect();
           revealObserver = null;
         }
-        if (typeof IntersectionObserver === 'undefined') {
+        if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
           blocks.forEach((b) => b.classList.add('is-visible'));
           return;
         }
@@ -3218,7 +3761,11 @@ var _hmt = _hmt || [];
         const target = $('#' + id);
         if (target) target.classList.add('on');
         document.body.classList.toggle('on-result', id === 'screen-result');
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        try {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } catch (e) {
+          window.scrollTo(0, 0);
+        }
         refreshSquircles(target || document.body);
         if (id === 'screen-result') {
           requestAnimationFrame(() => setupResultReveals());
@@ -3237,13 +3784,15 @@ var _hmt = _hmt || [];
       function openDimModal(key) {
         const d = DIMS[key];
         if (!d) return;
+        state.currentModalDim = key;
+        const c = getDimColor(key);
         const dot = $('#dimModalDot');
-        dot.style.backgroundColor = d.color;
-        dot.style.setProperty('--dot-ring', hexToRgba(d.color, 0.16));
+        dot.style.backgroundColor = c;
+        dot.style.setProperty('--dot-ring', hexToRgba(c, isDarkTheme() ? 0.24 : 0.16));
         $('#dimModalName').textContent = d.name;
         $('#dimModalEn').textContent = d.en;
         $('#dimModalTag').textContent = d.tag;
-        $('#dimModalTag').style.borderLeftColor = d.color;
+        $('#dimModalTag').style.borderLeftColor = c;
         $('#dimModalDesc').textContent = d.desc;
         setModalOpen('#dimModal', true);
       }
@@ -3273,13 +3822,14 @@ var _hmt = _hmt || [];
           refreshSquircles(panel);
           setTimeout(() => {
             refreshSquircles(panel);
-            try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+            try { panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) {}
           }, 180);
+          setTimeout(() => refreshSquircles(panel), 400);
         }
       }
 
       /* =========================================================
-         五、构建封面十二维度图谱 & 历史入口
+         五、构建封面十二维度图谱、25 格刻度标尺 & 历史入口
       ========================================================= */
       function buildStageList() {
         const container = $('#stageList');
@@ -3305,7 +3855,7 @@ var _hmt = _hmt || [];
             btn.type = 'button';
             btn.className = 'dim-chip interactive';
             btn.innerHTML =
-              '<span class="dim-dot" style="' + dotStyle(d.color) + '"></span>' +
+              '<span class="dim-dot" data-dim-dot="' + k + '" style="' + dotStyle(getDimColor(k)) + '"></span>' +
               '<span class="dim-chip-text">' +
                 '<span class="dim-chip-name">' + d.name + '</span>' +
                 '<span class="dim-chip-tag">' + d.tag + '</span>' +
@@ -3319,6 +3869,18 @@ var _hmt = _hmt || [];
           block.appendChild(grid);
           container.appendChild(block);
         });
+      }
+
+      function buildQuizTicks() {
+        const box = $('#quizTicks');
+        if (!box) return;
+        box.innerHTML = '';
+        for (let i = 0; i < QS.length; i++) {
+          const tick = document.createElement('i');
+          const isMajor = i === 0 || (i + 1) % 5 === 0;
+          tick.className = 'quiz-tick' + (isMajor ? ' major' : '');
+          box.appendChild(tick);
+        }
       }
 
       function refreshIntroHistoryEntry() {
@@ -3399,18 +3961,32 @@ var _hmt = _hmt || [];
       function updateQuizProgress() {
         const done = state.answers.filter((a) => a !== null).length;
         const pct = Math.round((done / QS.length) * 100);
+        const posPct = QS.length > 1 ? (state.idx / (QS.length - 1)) * 100 : 0;
+
         $('#quizBar').style.width = pct + '%';
         $('#quizPct').textContent = pct + '%';
+
+        const cursor = $('#quizCursor');
+        if (cursor) cursor.style.left = posPct + '%';
+
+        document.querySelectorAll('#quizTicks .quiz-tick').forEach((el, i) => {
+          el.classList.toggle('done', state.answers[i] !== null);
+          el.classList.toggle('current', i === state.idx);
+        });
       }
 
       function chooseOption(optIdx) {
         cancelPendingAdvance();
+        const wasAnswered = state.answers[state.idx] !== null;
         state.answers[state.idx] = optIdx;
         document.querySelectorAll('#optsList .opt-btn').forEach((el, k) => {
           el.classList.toggle('selected', k === optIdx);
         });
         $('#nextBtn').disabled = false;
         updateQuizProgress();
+
+        /* 回改已有答案的题目时不自动跳题，方便核对后手动点下一题 */
+        if (wasAnswered) return;
 
         const currentIdx = state.idx;
         state.advanceTimer = setTimeout(() => {
@@ -3424,7 +4000,7 @@ var _hmt = _hmt || [];
           } else {
             submitQuiz();
           }
-        }, 210);
+        }, 340);
       }
 
       /* =========================================================
@@ -3495,23 +4071,31 @@ var _hmt = _hmt || [];
       }
 
       function buildRadarSvg(rec, themeColor) {
-        const cx = 210;
+        const dark = isDarkTheme();
+        const cx = 230;
         const cy = 180;
-        const R = 104;
-        const LR = 122;
+        const R = 100;
+        const LR = 118;
         const pcts = rec.pcts;
         const top3 = new Set(rec.ranked.slice(0, 3));
         const maxVal = Math.max.apply(null, ORDER.map((k) => pcts[k]));
         const maxScale = Math.max(20, Math.ceil(maxVal / 5) * 5);
 
+        const ringInner = dark ? 'rgba(234,231,223,0.09)' : 'rgba(24,24,23,0.08)';
+        const ringOuter = dark ? 'rgba(234,231,223,0.17)' : 'rgba(24,24,23,0.14)';
+        const scaleFill = dark ? 'rgba(234,231,223,0.52)' : 'rgba(24,24,23,0.48)';
+        const dotBaseFill = dark ? '#1D1C1A' : '#FFFFFF';
+        const dotTopStroke = dark ? '#1D1C1A' : '#FFFFFF';
+        const labelTopFill = dark ? '#EAE7DF' : '#181817';
+        const labelMutedFill = dark ? '#8E8980' : '#6F6C66';
+
         let rings = '';
         [0.333, 0.666, 1].forEach((ratio, idx) => {
           const r = (R * ratio).toFixed(2);
-          rings += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(24,24,23,' + (idx === 2 ? '0.13' : '0.075') + ')" stroke-width="0.75"' + (idx === 1 ? ' stroke-dasharray="2.5 3"' : '') + '/>';
+          rings += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + (idx === 2 ? ringOuter : ringInner) + '" stroke-width="0.75"' + (idx === 1 ? ' stroke-dasharray="2.5 3"' : '') + '/>';
         });
 
-        /* 比例尺刻字 */
-        rings += '<text x="' + (cx + 4) + '" y="' + (cy - R + 11) + '" fill="rgba(24,24,23,0.34)" font-family="IBM Plex Mono, monospace" font-size="8.5">' + maxScale + '%</text>';
+        rings += '<text x="' + (cx + 4) + '" y="' + (cy - R + 11) + '" fill="' + scaleFill + '" font-family="IBM Plex Mono, monospace" font-size="8.5">' + maxScale + '%</text>';
 
         let axes = '';
         let polyPoints = [];
@@ -3520,6 +4104,7 @@ var _hmt = _hmt || [];
 
         ORDER.forEach((k, i) => {
           const d = DIMS[k];
+          const dc = getDimColor(k);
           const val = pcts[k] || 0;
           const angle = -Math.PI / 2 + (i * 2 * Math.PI) / ORDER.length;
           const cos = Math.cos(angle);
@@ -3527,16 +4112,15 @@ var _hmt = _hmt || [];
 
           const ax = (cx + R * cos).toFixed(2);
           const ay = (cy + R * sin).toFixed(2);
-          axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + ax + '" y2="' + ay + '" stroke="rgba(24,24,23,0.075)" stroke-width="0.75"/>';
+          axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + ax + '" y2="' + ay + '" stroke="' + ringInner + '" stroke-width="0.75"/>';
 
-          /* 最小半径保留 10%，保持星图视觉平衡 */
           const norm = Math.max(0.1, Math.min(1, val / maxScale));
           const px = cx + R * norm * cos;
           const py = cy + R * norm * sin;
           polyPoints.push(px.toFixed(2) + ',' + py.toFixed(2));
 
           const isTop = top3.has(k);
-          dots += '<circle cx="' + px.toFixed(2) + '" cy="' + py.toFixed(2) + '" r="' + (isTop ? '3.4' : '2.1') + '" fill="' + (isTop ? d.color : '#FFFFFF') + '" stroke="' + (isTop ? '#FFFFFF' : themeColor) + '" stroke-width="' + (isTop ? '1.2' : '1') + '"/>';
+          dots += '<circle cx="' + px.toFixed(2) + '" cy="' + py.toFixed(2) + '" r="' + (isTop ? '3.4' : '2.1') + '" fill="' + (isTop ? dc : dotBaseFill) + '" stroke="' + (isTop ? dotTopStroke : themeColor) + '" stroke-width="' + (isTop ? '1.2' : '1') + '"/>';
 
           let anchor = 'middle';
           let lx = cx + LR * cos;
@@ -3554,16 +4138,16 @@ var _hmt = _hmt || [];
 
           labels +=
             '<g class="radar-label-btn" data-dim="' + k + '">' +
-              '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" fill="' + (isTop ? '#181817' : '#7A7873') + '" font-family="Noto Serif SC, Songti SC, serif" font-size="' + (isTop ? '11' : '10') + '" font-weight="' + (isTop ? '600' : '400') + '">' +
+              '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anchor + '" fill="' + (isTop ? labelTopFill : labelMutedFill) + '" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="' + (isTop ? '11' : '10') + '" font-weight="' + (isTop ? '600' : '400') + '">' +
                 d.short +
                 (isTop ? '<tspan font-family="IBM Plex Mono, monospace" font-size="9" fill="' + themeColor + '"> ' + val + '%</tspan>' : '') +
               '</text>' +
             '</g>';
         });
 
-        const polyFill = hexToRgba(themeColor, 0.13);
+        const polyFill = hexToRgba(themeColor, dark ? 0.2 : 0.13);
         return (
-          '<svg class="radar-svg" viewBox="0 0 420 360" role="img" aria-label="十二维人格光谱雷达图">' +
+          '<svg class="radar-svg" viewBox="0 0 460 360" role="img" aria-label="十二维人格光谱雷达图">' +
             rings +
             axes +
             '<g class="radar-poly">' +
@@ -3572,8 +4156,21 @@ var _hmt = _hmt || [];
             '</g>' +
             labels +
           '</svg>' +
-          '<p class="radar-caption">CLOCKWISE: SILICON MODEL → CARBON HUMAN · 轻点图谱标签可定位注解</p>'
+          '<p class="radar-caption">顺时针从算力态过渡至血肉态 · 轻点标签定位注解</p>'
         );
+      }
+
+      function bindRadarLabelClicks(radarWrap) {
+        radarWrap.querySelectorAll('.radar-label-btn').forEach((g) => {
+          g.addEventListener('click', () => {
+            const dimKey = g.getAttribute('data-dim');
+            const targetRow = $('#resBars .bar-row[data-dim="' + dimKey + '"]');
+            if (!targetRow) return;
+            targetRow.classList.add('open');
+            targetRow.setAttribute('aria-expanded', 'true');
+            try { targetRow.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' }); } catch (e) {}
+          });
+        });
       }
 
       function submitQuiz() {
@@ -3613,14 +4210,19 @@ var _hmt = _hmt || [];
         const ranked = rec.ranked;
         const k1 = ranked[0], k2 = ranked[1], k3 = ranked[2];
         const d1 = DIMS[k1], d2 = DIMS[k2], d3 = DIMS[k3];
+        const themeColor = getDimColor(k1);
 
         $('#resBackHistWrap').hidden = !fromHistory;
         closeAllRewardPanels();
 
-        document.body.style.setProperty('--r-theme', d1.color);
-        document.body.style.setProperty('--r-theme-soft', hexToRgba(d1.color, 0.28));
-        document.body.style.setProperty('--r-wash', hexToRgba(d1.color, 0.085));
-        document.body.style.setProperty('--r-wash-2', hexToRgba(d1.color, 0.024));
+        document.body.style.setProperty('--r-theme', themeColor);
+        document.body.style.setProperty('--r-theme-soft', hexToRgba(themeColor, isDarkTheme() ? 0.34 : 0.24));
+
+        /* 档案报头编号与日期 */
+        const archiveMeta = $('#resArchiveMeta');
+        if (archiveMeta) {
+          archiveMeta.textContent = 'REPORT NO. #' + formatArchiveId(rec.t) + ' · ' + formatArchiveDate(rec.t);
+        }
 
         /* 活人感总浓度（数字缓动计数 + 双极光谱标尺游标） */
         $('#densityVerdict').textContent = getDensityVerdict(rec.humanPct);
@@ -3649,14 +4251,14 @@ var _hmt = _hmt || [];
           aiTxt.textContent = (100 - v) + '% 伪人 / AI';
         });
 
-        /* 主人格 Hero */
+        /* 主人格 Hero（每个区块收敛至单个英文 kicker） */
         $('#resHero').innerHTML =
-          '<div class="res-kicker">PRIMARY PERSONA · 主人格</div>' +
+          '<div class="res-kicker">PRIMARY PERSONA · ' + d1.en + '</div>' +
           '<div class="res-hero-main">' +
             '<h2 class="res-hero-title">' + d1.name + '</h2>' +
             '<span id="resHeroPctNum" class="res-hero-pct">0%</span>' +
           '</div>' +
-          '<p class="res-hero-tag">' + d1.tag + '　·　<span class="en-mono">' + d1.en + '</span></p>' +
+          '<p class="res-hero-tag">' + d1.tag + '</p>' +
           '<div class="res-aux-list">' +
             '<span class="res-aux-pill"><b>辅一</b>' + d2.name + ' <span class="mono-pct">' + pcts[k2] + '%</span></span>' +
             '<span class="res-aux-pill"><b>辅二</b>' + d3.name + ' <span class="mono-pct">' + pcts[k3] + '%</span></span>' +
@@ -3669,45 +4271,62 @@ var _hmt = _hmt || [];
           });
         }
 
-        /* Top 3 解读卡片 */
-        $('#resTopCards').innerHTML = [k1, k2, k3].map((k, i) => {
-          const d = DIMS[k];
-          const label = i === 0 ? '主人格' : (i === 1 ? '辅人格一' : '辅人格二');
-          return (
-            '<div class="top-card">' +
-              (i === 0 ? '<div class="top-card-accent" aria-hidden="true"></div>' : '') +
-              '<div class="top-card-head">' +
-                '<span class="dim-dot" style="' + dotStyle(d.color) + '"></span>' +
-                '<span class="top-card-name">' + d.name + '</span>' +
-                '<span class="top-card-role">' + label + ' · ' + pcts[k] + '%</span>' +
-              '</div>' +
-              '<p>' + d.desc + '</p>' +
-            '</div>'
-          );
-        }).join('');
+        /* 01 主辅人格：主人格卡片 + 辅一/辅二开放杂志条目 */
+        $('#resTopCards').innerHTML =
+          '<div class="top-card is-primary">' +
+            '<div class="top-card-accent" aria-hidden="true"></div>' +
+            '<div class="top-card-head">' +
+              '<span class="dim-dot" data-dim-dot="' + k1 + '" style="' + dotStyle(getDimColor(k1)) + '"></span>' +
+              '<span class="top-card-name">' + d1.name + '</span>' +
+              '<span class="top-card-role">主人格 · ' + pcts[k1] + '%</span>' +
+            '</div>' +
+            '<p>' + d1.desc + '</p>' +
+          '</div>' +
+          '<div class="aux-editorial-grid">' +
+            [k2, k3].map((k, idx) => {
+              const d = DIMS[k];
+              const num = idx === 0 ? '02' : '03';
+              const role = idx === 0 ? '辅人格一' : '辅人格二';
+              return (
+                '<article class="aux-editorial-item">' +
+                  '<div class="aux-editorial-top">' +
+                    '<span class="aux-editorial-idx">' + num + '</span>' +
+                    '<span class="aux-editorial-role">' + role + ' · ' + pcts[k] + '%</span>' +
+                  '</div>' +
+                  '<div class="aux-editorial-name-row">' +
+                    '<span class="dim-dot" data-dim-dot="' + k + '" style="' + dotStyle(getDimColor(k)) + '"></span>' +
+                    '<span class="aux-editorial-name">' + d.name + '</span>' +
+                  '</div>' +
+                  '<p>' + d.desc + '</p>' +
+                '</article>'
+              );
+            }).join('') +
+          '</div>';
 
-        /* 十二维极简 SVG 星图 */
+        /* 02 十二维极简 SVG 星图 + 手风琴 */
         const radarWrap = $('#resRadarWrap');
-        radarWrap.innerHTML = buildRadarSvg(rec, d1.color);
+        radarWrap.innerHTML = buildRadarSvg(rec, themeColor);
 
-        /* 十二维占比手风琴 */
         $('#resBars').innerHTML = ranked.map((k) => {
           const d = DIMS[k];
           return (
-            '<div class="bar-row" data-dim="' + k + '" role="button" tabindex="0">' +
+            '<div class="bar-row" data-dim="' + k + '" role="button" tabindex="0" aria-expanded="false">' +
               '<div class="bar-row-top">' +
                 '<span class="bar-row-name">' + d.name + '</span>' +
                 '<span class="bar-row-en">' + d.en + '</span>' +
                 '<span class="bar-row-pct">' + pcts[k] + '%<span class="bar-chevron" aria-hidden="true">▾</span></span>' +
               '</div>' +
-              '<div class="bar-track"><div class="bar-fill" style="width:' + pcts[k] + '%;background:' + d.color + '"></div></div>' +
+              '<div class="bar-track"><div class="bar-fill" data-dim-bar="' + k + '" style="width:' + pcts[k] + '%;background:' + getDimColor(k) + '"></div></div>' +
               '<div class="bar-more"><div class="bar-more-inner">' + d.desc + '</div></div>' +
             '</div>'
           );
         }).join('');
 
         document.querySelectorAll('#resBars .bar-row').forEach((row) => {
-          const toggle = () => row.classList.toggle('open');
+          const toggle = () => {
+            const isOpen = row.classList.toggle('open');
+            row.setAttribute('aria-expanded', String(isOpen));
+          };
           row.addEventListener('click', toggle);
           row.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -3717,45 +4336,32 @@ var _hmt = _hmt || [];
           });
         });
 
-        /* 点击 SVG 星图标签联动展开对应维度 */
-        radarWrap.querySelectorAll('.radar-label-btn').forEach((g) => {
-          g.addEventListener('click', () => {
-            const dimKey = g.getAttribute('data-dim');
-            const targetRow = $('#resBars .bar-row[data-dim="' + dimKey + '"]');
-            if (!targetRow) return;
-            targetRow.classList.add('open');
-            try { targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
-          });
-        });
+        bindRadarLabelClicks(radarWrap);
 
-        /* 综合解读 */
+        /* 03 综合解读（去卡片化引文排版） */
         $('#resCombo').innerHTML =
-          '<div class="combo-head-mark" aria-hidden="true">' +
-            '<span class="combo-head-rule"></span>' +
-            '<span class="combo-head-label">SYNTHESIS · 主辅叠合</span>' +
-          '</div>' +
           '<p>在面对世界的日常切片里，你最常以「' + d1.name + '」的姿态应对外界，底层却暗藏着「' + d2.name + '」的余温。前者决定了别人眼中你的运行逻辑，后者决定了独处时你的真实频率。</p>' +
           '<p>' + d1.tag + '；' + d2.tag + '。当这两种特质叠合在一起，你既能在必要时切回秩序与自保，也会在某个措手不及的瞬间，露出最藏不住的血肉破绽。</p>' +
-          '<p>核心构成：' + d1.name + ' ' + pcts[k1] + '%　/　' + d2.name + ' ' + pcts[k2] + '%　/　' + d3.name + ' ' + pcts[k3] + '%。</p>';
+          '<p class="combo-summary">核心构成：' + d1.name + ' ' + pcts[k1] + '%　/　' + d2.name + ' ' + pcts[k2] + '%　/　' + d3.name + ' ' + pcts[k3] + '%</p>';
 
-        /* 配对参考 */
+        /* 04 配对参考 */
         const bestD = DIMS[rec.best.k];
         const worstD = DIMS[rec.worst.k];
         const bestPct = Math.round(rec.best.s * 100);
         const worstPct = Math.round(rec.worst.s * 100);
 
         $('#resPairs').innerHTML = [
-          { lab: 'BEST MATCH · 最适配', d: bestD, pct: bestPct, s: rec.best.s },
-          { lab: 'HARD FRICTION · 最难磨合', d: worstD, pct: worstPct, s: rec.worst.s }
+          { lab: 'BEST MATCH · 最适配', k: rec.best.k, d: bestD, pct: bestPct, s: rec.best.s },
+          { lab: 'HARD FRICTION · 最难磨合', k: rec.worst.k, d: worstD, pct: worstPct, s: rec.worst.s }
         ].map((item) => (
           '<div class="pair-card">' +
             '<div class="pair-lab">' + item.lab + '</div>' +
             '<div class="pair-head">' +
-              '<span class="dim-dot" style="' + dotStyle(item.d.color) + '"></span>' +
+              '<span class="dim-dot" data-dim-dot="' + item.k + '" style="' + dotStyle(getDimColor(item.k)) + '"></span>' +
               '<span class="pair-name">' + item.d.name + '</span>' +
               '<span class="pair-score">' + item.pct + '%</span>' +
             '</div>' +
-            '<div class="bar-track"><div class="bar-fill" style="width:' + item.pct + '%;background:' + item.d.color + '"></div></div>' +
+            '<div class="bar-track"><div class="bar-fill" data-dim-bar="' + item.k + '" style="width:' + item.pct + '%;background:' + getDimColor(item.k) + '"></div></div>' +
             '<p>' + getBandText(item.s) + '</p>' +
           '</div>'
         )).join('');
@@ -3786,7 +4392,7 @@ var _hmt = _hmt || [];
             '<button type="button" class="hist-item interactive" data-idx="' + i + '">' +
               '<div class="hist-item-left">' +
                 '<div class="hist-item-top">' +
-                  '<span class="dim-dot" style="' + dotStyle(topD.color) + '"></span>' +
+                  '<span class="dim-dot" data-dim-dot="' + topKey + '" style="' + dotStyle(getDimColor(topKey)) + '"></span>' +
                   '<span class="hist-item-name">' + topD.name + ' ' + rec.pcts[topKey] + '%</span>' +
                 '</div>' +
                 '<span class="hist-item-meta">辅人格：' + d2.name + ' ' + rec.pcts[k2] + '%</span>' +
@@ -3822,8 +4428,8 @@ var _hmt = _hmt || [];
         if (!rec) return;
         const [k1, k2, k3] = rec.ranked;
         const text =
-          '【伪人测试 · 浓度报告】\n' +
-          '活人感总浓度：' + rec.humanPct + '% 真人 / ' + rec.aiPct + '% 伪人\n' +
+          '【伪人测试 · 碳基纯度报告】\n' +
+          '碳基纯度：' + rec.humanPct + '% 真人 / ' + rec.aiPct + '% 伪人\n' +
           '主人格：' + DIMS[k1].name + '（' + rec.pcts[k1] + '%）— ' + DIMS[k1].tag + '\n' +
           '辅人格：' + DIMS[k2].name + ' ' + rec.pcts[k2] + '% ｜ ' + DIMS[k3].name + ' ' + rec.pcts[k3] + '%\n' +
           '最适配：' + DIMS[rec.best.k].name + ' ' + Math.round(rec.best.s * 100) + '%\n' +
@@ -4347,35 +4953,35 @@ var _hmt = _hmt || [];
         });
 
         /* 四角档案字标 */
-        ctx.fillStyle = 'rgba(24,24,23,0.34)';
+        ctx.fillStyle = 'rgba(24,24,23,0.42)';
         ctx.font = '400 11px ' + fontMono;
         ctx.textAlign = 'left';
         ctx.fillText('ARCHIVE · #' + archiveId, 46, 54);
         ctx.fillText('SILICON / CARBON', 46, H - 44);
         ctx.textAlign = 'right';
         ctx.fillText('RECORDED · ' + archiveDate, W - 46, 54);
-        ctx.fillText('12 DIMENSIONS · 25 SLICES', W - 46, H - 44);
+        ctx.fillText('12 DIMENSIONS · 25 QUESTIONS', W - 46, H - 44);
 
         /* 顶部标题 */
         ctx.textAlign = 'center';
         ctx.fillStyle = '#181817';
         ctx.font = '500 30px ' + fontSong;
-        ctx.fillText('伪 人 测 试 · 浓 度 报 告', W / 2, 114);
+        ctx.fillText('伪人测试 · 碳基纯度报告', W / 2, 114);
 
-        ctx.fillStyle = '#9C9890';
+        ctx.fillStyle = '#6F6C66';
         ctx.font = '400 12px ' + fontMono;
-        ctx.fillText('HUMANITY DENSITY ARCHIVE', W / 2, 142);
+        ctx.fillText('CARBON PURITY ARCHIVE', W / 2, 142);
 
-        ctx.strokeStyle = '#E8E5DF';
+        ctx.strokeStyle = '#DEDAD2';
         ctx.beginPath();
         ctx.moveTo(74, 166);
         ctx.lineTo(W - 74, 166);
         ctx.stroke();
 
         /* 活人感总浓度 + 双极光谱标尺 */
-        ctx.fillStyle = '#7A7873';
+        ctx.fillStyle = '#66635D';
         ctx.font = '400 18px ' + fontSong;
-        ctx.fillText('活 人 感 总 浓 度', W / 2, 208);
+        ctx.fillText('碳基纯度', W / 2, 208);
 
         ctx.fillStyle = d1.color;
         ctx.font = '300 72px ' + fontDisp;
@@ -4422,7 +5028,7 @@ var _hmt = _hmt || [];
         ctx.restore();
 
         ctx.font = '400 12px ' + fontMono;
-        ctx.fillStyle = '#A5A29B';
+        ctx.fillStyle = '#6F6C66';
         ctx.textAlign = 'left';
         ctx.fillText('0% SILICON', barX, 342);
         ctx.textAlign = 'right';
@@ -4433,7 +5039,7 @@ var _hmt = _hmt || [];
         ctx.font = '400 18px ' + fontMono;
         ctx.fillText(rec.humanPct + '% 真人   /   ' + rec.aiPct + '% 伪人 AI', W / 2, 376);
 
-        ctx.strokeStyle = '#E8E5DF';
+        ctx.strokeStyle = '#DEDAD2';
         ctx.beginPath();
         ctx.moveTo(74, 404);
         ctx.lineTo(W - 74, 404);
@@ -4441,7 +5047,7 @@ var _hmt = _hmt || [];
 
         /* 主人格大标题（自适应长名称字号） */
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#A5A29B';
+        ctx.fillStyle = '#6F6C66';
         ctx.font = '400 13px ' + fontMono;
         ctx.fillText('PRIMARY PERSONA · 主人格', W / 2, 448);
 
@@ -4455,7 +5061,7 @@ var _hmt = _hmt || [];
         ctx.fillStyle = '#181817';
         ctx.fillText(mainTitle, W / 2, 508);
 
-        ctx.fillStyle = '#7A7873';
+        ctx.fillStyle = '#66635D';
         ctx.font = '400 20px ' + fontSong;
         ctx.fillText(d1.tag, W / 2, 550);
 
@@ -4471,14 +5077,14 @@ var _hmt = _hmt || [];
           drawRoundedRect(ctx, W / 2 - tw / 2, py, tw, 36, 18);
           ctx.fillStyle = '#FFFFFF';
           ctx.fill();
-          ctx.strokeStyle = '#E8E5DF';
+          ctx.strokeStyle = '#DEDAD2';
           ctx.lineWidth = 1;
           ctx.stroke();
           ctx.fillStyle = '#484744';
           ctx.fillText(txt, W / 2, py + 24);
         });
 
-        ctx.strokeStyle = '#E8E5DF';
+        ctx.strokeStyle = '#DEDAD2';
         ctx.beginPath();
         ctx.moveTo(74, 696);
         ctx.lineTo(W - 74, 696);
@@ -4488,7 +5094,7 @@ var _hmt = _hmt || [];
         ctx.textAlign = 'center';
         ctx.fillStyle = '#181817';
         ctx.font = '500 20px ' + fontSong;
-        ctx.fillText('核 心 维 度 占 比', W / 2, 742);
+        ctx.fillText('核心维度占比', W / 2, 742);
 
         rec.ranked.slice(0, 5).forEach((k, i) => {
           const d = DIMS[k];
@@ -4514,7 +5120,7 @@ var _hmt = _hmt || [];
           ctx.fill();
         });
 
-        ctx.strokeStyle = '#E8E5DF';
+        ctx.strokeStyle = '#DEDAD2';
         ctx.beginPath();
         ctx.moveTo(74, 1084);
         ctx.lineTo(W - 74, 1084);
@@ -4537,12 +5143,12 @@ var _hmt = _hmt || [];
           drawRoundedRect(ctx, c.x, cardY, cardW, cardH, 16);
           ctx.fillStyle = '#FFFFFF';
           ctx.fill();
-          ctx.strokeStyle = '#E8E5DF';
+          ctx.strokeStyle = '#DEDAD2';
           ctx.lineWidth = 1;
           ctx.stroke();
 
           ctx.textAlign = 'left';
-          ctx.fillStyle = '#A5A29B';
+          ctx.fillStyle = '#6F6C66';
           ctx.font = '400 11.5px ' + fontMono;
           ctx.fillText(c.lab, c.x + 18, cardY + 30);
 
@@ -4580,7 +5186,7 @@ var _hmt = _hmt || [];
         });
 
         /* 底部扫码分享档案区 */
-        ctx.strokeStyle = '#E8E5DF';
+        ctx.strokeStyle = '#DEDAD2';
         ctx.beginPath();
         ctx.moveTo(74, 1274);
         ctx.lineTo(W - 74, 1274);
@@ -4592,19 +5198,19 @@ var _hmt = _hmt || [];
 
         /* 左侧扫码文案 */
         ctx.textAlign = 'left';
-        ctx.fillStyle = '#A5A29B';
+        ctx.fillStyle = '#6F6C66';
         ctx.font = '400 11.5px ' + fontMono;
         ctx.fillText('SCAN TO TEST · 微信扫一扫', barX, 1334);
 
         ctx.fillStyle = '#181817';
         ctx.font = '500 20px ' + fontSong;
-        ctx.fillText('长按或扫码，测测你的伪人浓度', barX, 1370);
+        ctx.fillText('长按或扫码，测测你的碳基纯度', barX, 1370);
 
-        ctx.fillStyle = '#7A7873';
+        ctx.fillStyle = '#66635D';
         ctx.font = '400 14px ' + fontSong;
-        ctx.fillText('25 道日常切片 · 12 维人格光谱', barX, 1402);
+        ctx.fillText('25 道题目 · 12 维人格光谱', barX, 1402);
 
-        ctx.fillStyle = '#A5A29B';
+        ctx.fillStyle = '#6F6C66';
         ctx.font = '400 12px ' + fontSong;
         ctx.fillText('伪人测试 · 仅供娱乐 · © 2026 高粱米', barX, 1432);
 
@@ -4612,7 +5218,7 @@ var _hmt = _hmt || [];
         drawRoundedRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 16);
         ctx.fillStyle = '#FFFFFF';
         ctx.fill();
-        ctx.strokeStyle = '#E8E5DF';
+        ctx.strokeStyle = '#DEDAD2';
         ctx.lineWidth = 1;
         ctx.stroke();
 
@@ -4634,14 +5240,42 @@ var _hmt = _hmt || [];
         } catch (e) {}
       }
 
-      function openPosterPreview() {
+      function waitPosterFonts(timeoutMs) {
+        if (!document.fonts) return Promise.resolve();
+        const loaders = [document.fonts.ready];
+        if (typeof document.fonts.load === 'function') {
+          [
+            '400 20px "Noto Serif SC"',
+            '500 30px "Noto Serif SC"',
+            '600 44px "Noto Serif SC"',
+            '300 72px "Cormorant Garamond"',
+            '400 18px "IBM Plex Mono"',
+            '500 17px "IBM Plex Mono"'
+          ].forEach((spec) => {
+            try {
+              loaders.push(document.fonts.load(spec).catch(() => {}));
+            } catch (e) {}
+          });
+        }
+        const timeout = new Promise((resolve) => setTimeout(resolve, timeoutMs || 800));
+        return Promise.race([Promise.all(loaders).catch(() => {}), timeout]);
+      }
+
+      let posterGenerating = false;
+      async function openPosterPreview() {
         const rec = state.currentResult;
-        if (!rec) return;
-        const dataUrl = generatePosterDataUrl(rec);
-        state.posterDataUrl = dataUrl;
-        $('#posterImg').src = dataUrl;
-        setModalOpen('#posterModal', true);
-        triggerDownloadPoster(dataUrl);
+        if (!rec || posterGenerating) return;
+        posterGenerating = true;
+        try {
+          await waitPosterFonts(800);
+          const dataUrl = generatePosterDataUrl(rec);
+          state.posterDataUrl = dataUrl;
+          $('#posterImg').src = dataUrl;
+          setModalOpen('#posterModal', true);
+          triggerDownloadPoster(dataUrl);
+        } finally {
+          posterGenerating = false;
+        }
       }
 
       /* =========================================================
@@ -4664,8 +5298,24 @@ var _hmt = _hmt || [];
         bindSafe('#footerStartBtn', 'click', startQuiz);
         bindSafe('#scrollDownBtn', 'click', () => {
           const anchor = $('#dimsAnchor');
-          if (anchor) anchor.scrollIntoView({ behavior: 'smooth' });
+          if (anchor) anchor.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
         });
+
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.addEventListener('click', toggleTheme);
+        });
+
+        /* 若用户未手动锁死主题，则随系统明暗切换自动联动 */
+        if (window.matchMedia) {
+          const mq = window.matchMedia('(prefers-color-scheme: dark)');
+          const onSysChange = (e) => {
+            try {
+              if (window.localStorage.getItem(THEME_KEY)) return;
+            } catch (err) {}
+            setTheme(e.matches ? 'dark' : 'light', false);
+          };
+          if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSysChange);
+        }
 
         bindSafe('#introRewardToggleBtn', 'click', () => {
           toggleRewardPanel('#introRewardToggleBtn', '#introRewardPanel');
@@ -4841,23 +5491,23 @@ var _hmt = _hmt || [];
         const SVG_NS = 'http://www.w3.org/2000/svg';
         const SMOOTHING = 0.6; /* Apple iOS 标准连续曲率平滑系数 */
 
+        /* 3 档圆角统一：控件 12px / 卡片 18px / 弹窗 24px（同步清理已去卡片化区块） */
         const RULES = [
-          { sel: '.hero-btn-shell', r: 18, outerOnly: true, outset: 4 },
-          { sel: '.hero-start-btn', r: 14, border: true },
-          { sel: '.btn-primary', r: 14, border: true },
-          { sel: '.btn-outline', r: 13, border: true },
-          { sel: '.dim-chip', r: 15, border: true },
-          { sel: '.opt-btn', r: 15, border: true },
-          { sel: '.top-card', r: 20, border: true },
-          { sel: '.radar-card', r: 20, border: true },
-          { sel: '.combo-card', r: 20, border: true },
-          { sel: '.pair-card', r: 20, border: true },
-          { sel: '.reward-box', r: 20, border: true },
-          { sel: '.reward-img-box', r: 14, border: true },
-          { sel: '.modal-box', r: 26, border: true },
-          { sel: '.hist-item', r: 14, border: false },
-          { sel: '.btn-text', r: 10, border: false },
-          { sel: '.bar-row', r: 10, border: false }
+          { sel: '.hero-btn-shell', r: 16, outerOnly: true, outset: 4 },
+          { sel: '.hero-start-btn', r: 12, border: true },
+          { sel: '.btn-primary', r: 12, border: true },
+          { sel: '.btn-outline', r: 12, border: true },
+          { sel: '.dim-chip', r: 12, border: true },
+          { sel: '.opt-btn', r: 12, border: true },
+          { sel: '.top-card.is-primary', r: 18, border: true },
+          { sel: '.radar-card', r: 18, border: true },
+          { sel: '.pair-card', r: 18, border: true },
+          { sel: '.reward-box', r: 18, border: true },
+          { sel: '.reward-img-box', r: 12, border: true },
+          { sel: '.modal-box', r: 24, border: true },
+          { sel: '.hist-item', r: 12, border: false },
+          { sel: '.btn-text', r: 12, border: false },
+          { sel: '.bar-row', r: 12, border: false }
         ];
 
         function findDirectSvg(el, cls) {
@@ -5023,9 +5673,11 @@ var _hmt = _hmt || [];
 
       /* 启动初始化 */
       buildStageList();
+      buildQuizTicks();
       setupQrFallbacks();
       bindRippleFeedback();
       initEvents();
+      syncDynamicThemeColors();
       refreshIntroHistoryEntry();
       initAppleSquircleEngine();
     })();
