@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta id="metaThemeColor" name="theme-color" content="#F9F8F5" />
-  <meta name="description" content="伪人测试：在算法与体温之间，共 25 道题目、12 维人格光谱，测算你的碳基纯度。" />
+  <meta id="metaDesc" name="description" content="伪人测试：在算法与体温之间，共 25 道题目、12 维人格光谱，测算你的碳基纯度。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="伪人测试 · 碳基纯度档案" />
-  <meta property="og:description" content="在算法与体温之间，共 25 道题目，测算你的碳基纯度。" />
+  <meta id="metaOgTitle" property="og:title" content="伪人测试 · 碳基纯度档案" />
+  <meta id="metaOgDesc" property="og:description" content="在算法与体温之间，共 25 道题目，测算你的碳基纯度。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F9F8F5'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23181817' stroke-width='1.5' stroke-opacity='0.28'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23181817'/%3E%3C/svg%3E" />
   <title>伪人测试</title>
   <script>
-    /* 首帧主题预判：防止暗色模式下首屏白闪 */
+    /* 首帧主题与语言预判：防止暗色闪屏与语言跳变（优先本地记忆，其次浏览器语言） */
     (function () {
       try {
         var saved = window.localStorage.getItem('weiren_theme_pref');
@@ -21,6 +21,13 @@
           var meta = document.getElementById('metaThemeColor');
           if (meta) meta.setAttribute('content', '#161614');
         }
+      } catch (e) {}
+      try {
+        var savedLang = window.localStorage.getItem('weiren_lang_pref');
+        var navLang = (navigator.languages && navigator.languages[0]) || navigator.language || navigator.userLanguage || 'zh';
+        var lang = (savedLang === 'zh' || savedLang === 'en') ? savedLang : (/^zh /i.test(String(navLang)) ? 'zh' : 'en');
+        document.documentElement.setAttribute('data-lang', lang);
+        document.documentElement.setAttribute('lang', lang === 'en' ? 'en' : 'zh-CN');
       } catch (e) {}
     })();
   </script>
@@ -92,6 +99,7 @@ var _hmt = _hmt || [];
 
       /* ===== 宋体 × 无衬线 × 等宽体 × 衬线展示数字 ===== */
       --font-song: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+      --font-en-serif: Georgia, "Cormorant Garamond", "Times New Roman", serif;
       --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       --font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
       --font-display: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
@@ -376,29 +384,86 @@ var _hmt = _hmt || [];
       overflow: hidden;
     }
 
-    /* 封面顶部居中极简夜墨切换（与底部下箭头中轴对称） */
-    .hero-theme-toggle {
+    /* 封面顶部居中双控胶囊（夜墨 + 中/EN 切换） */
+    .hero-controls {
       position: absolute;
       top: calc(28px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
       animation: cornerTagFade 1s var(--ease-out) 0.16s both;
     }
 
+    .lang-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 6px;
+      color: var(--ink-3);
+      transition: color 0.22s ease, transform 0.2s var(--ease-out);
+    }
+
+    .lang-toggle-btn:hover {
+      color: var(--ink);
+    }
+
+    .lang-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-card);
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      transition: border-color 0.24s ease, color 0.24s ease, background-color 0.24s ease;
+    }
+
+    .lang-toggle-btn:hover .lang-toggle-pill {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .topbar-lang-code {
+      font-family: var(--font-mono), var(--font-sans);
+      font-size: var(--fs-micro);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      padding: 4px 7px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      line-height: 1;
+      transition: border-color 0.22s ease, color 0.22s ease;
+    }
+
+    .lang-toggle-btn:hover .topbar-lang-code {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
     @media (max-width: 600px) {
-      .hero-theme-toggle {
+      .hero-controls {
         top: calc(22px + env(safe-area-inset-top, 0px));
         left: auto;
-        right: 26px;
+        right: 22px;
         transform: none;
       }
     }
 
     @media (max-width: 480px) {
-      .hero-theme-toggle {
+      .hero-controls {
         top: calc(14px + env(safe-area-inset-top, 0px));
-        right: 18px;
+        right: 16px;
       }
     }
 
@@ -2627,6 +2692,112 @@ var _hmt = _hmt || [];
       }
     }
 
+    /* =========================================================
+       十、英文模式排版微调（收紧中西文字距差 + 自动隐藏中文打赏区）
+    ========================================================= */
+    html[data-lang="en"],
+    html[data-lang="en"] body {
+      font-family: var(--font-en-serif);
+      letter-spacing: 0.005em;
+    }
+
+    html[data-lang="en"] button,
+    html[data-lang="en"] input,
+    html[data-lang="en"] textarea {
+      font-family: var(--font-en-serif);
+    }
+
+    html[data-lang="en"] .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(42px, 6.8vw, 82px);
+      font-weight: 400;
+      letter-spacing: 0.015em;
+      text-indent: 0;
+      line-height: 1.12;
+      animation-name: heroTitleRevealEn;
+    }
+
+    @keyframes heroTitleRevealEn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+        letter-spacing: 0.05em;
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: 0.015em;
+      }
+    }
+
+    html[data-lang="en"] .hero-start-btn,
+    html[data-lang="en"] .btn-primary,
+    html[data-lang="en"] .btn-outline,
+    html[data-lang="en"] .btn-text,
+    html[data-lang="en"] .badge-dismiss {
+      font-family: var(--font-sans);
+      letter-spacing: 0.08em;
+      text-indent: 0;
+    }
+
+    html[data-lang="en"] .topbar-brand {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    html[data-lang="en"] .dims-intro-title,
+    html[data-lang="en"] .sec-head h3,
+    html[data-lang="en"] .hist-title,
+    html[data-lang="en"] .badge-title {
+      font-family: var(--font-display);
+      font-size: clamp(25px, 3.8vw, 30px);
+      letter-spacing: 0.02em;
+      text-indent: 0;
+    }
+
+    html[data-lang="en"] .density-label,
+    html[data-lang="en"] .stage-name,
+    html[data-lang="en"] .top-card-name,
+    html[data-lang="en"] .aux-editorial-name,
+    html[data-lang="en"] .bar-row-name,
+    html[data-lang="en"] .pair-name,
+    html[data-lang="en"] .hist-item-name,
+    html[data-lang="en"] .dim-modal-name,
+    html[data-lang="en"] .confirm-title {
+      letter-spacing: 0.01em;
+      text-indent: 0;
+    }
+
+    html[data-lang="en"] .res-hero-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    html[data-lang="en"] .q-title {
+      font-size: clamp(19px, 4.2vw, 23px);
+      line-height: 1.48;
+      letter-spacing: 0;
+    }
+
+    html[data-lang="en"] .opt-btn {
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    html[data-lang="en"] .hero-start-note,
+    html[data-lang="en"] .dims-tip,
+    html[data-lang="en"] .disclaimer-line {
+      letter-spacing: 0.03em;
+      text-indent: 0;
+    }
+
+    html[data-lang="en"] .reward-wrap {
+      display: none !important;
+    }
+
     /* 系统减弱动态效果偏好适配 */
     @media (prefers-reduced-motion: reduce) {
       html {
@@ -2638,7 +2809,7 @@ var _hmt = _hmt || [];
       .result-body,
       .history-body,
       .hero-corner-tag,
-      .hero-theme-toggle,
+      .hero-controls,
       .hero-title,
       .hero-sub-en,
       .hero-guide-line,
@@ -2692,41 +2863,46 @@ var _hmt = _hmt || [];
         <span class="hero-corner-tag br">25 QUESTIONS</span>
       </div>
 
-      <!-- 封面顶中极简“夜墨 / 宣纸”切换 -->
-      <button type="button" class="theme-toggle-btn hero-theme-toggle" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
-        <span class="theme-toggle-pill">
-          <svg class="theme-icon-svg icon-moon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-          <svg class="theme-icon-svg icon-sun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5"></circle>
-            <line x1="12" y1="2" x2="12" y2="4.5"></line>
-            <line x1="12" y1="19.5" x2="12" y2="22"></line>
-            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
-            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
-            <line x1="2" y1="12" x2="4.5" y2="12"></line>
-            <line x1="19.5" y1="12" x2="22" y2="12"></line>
-            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
-            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
-          </svg>
-          <span class="theme-toggle-label">夜墨</span>
-        </span>
-      </button>
+      <!-- 封面顶中极简“夜墨 + 中/EN”双控切换 -->
+      <div class="hero-controls">
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
+          <span class="theme-toggle-pill">
+            <svg class="theme-icon-svg icon-moon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="theme-icon-svg icon-sun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5"></circle>
+              <line x1="12" y1="2" x2="12" y2="4.5"></line>
+              <line x1="12" y1="19.5" x2="12" y2="22"></line>
+              <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+              <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+              <line x1="2" y1="12" x2="4.5" y2="12"></line>
+              <line x1="19.5" y1="12" x2="22" y2="12"></line>
+              <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+              <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+            </svg>
+            <span class="theme-toggle-label">夜墨</span>
+          </span>
+        </button>
+        <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch to English">
+          <span class="lang-toggle-pill" data-lang-label>EN</span>
+        </button>
+      </div>
 
       <div class="hero-center">
-        <h1 class="hero-title">伪人测试</h1>
+        <h1 class="hero-title" data-i18n="brandTitle">伪人测试</h1>
         <p class="hero-sub-en">CARBON PURITY INDEX</p>
         <div class="hero-guide-line" aria-hidden="true"></div>
         <div class="hero-btn-shell">
           <button id="heroStartBtn" type="button" class="hero-start-btn interactive">
             <span class="btn-ink-fill" aria-hidden="true"></span>
-            开始测试
+            <span data-i18n="startTest">开始测试</span>
           </button>
         </div>
-        <p class="hero-start-note">25 道题目 · 约 2 分钟</p>
+        <p class="hero-start-note" data-i18n="heroStartNote">25 道题目 · 约 2 分钟</p>
       </div>
 
-      <button id="scrollDownBtn" type="button" class="hero-down-btn" aria-label="向下查看十二维度介绍">
+      <button id="scrollDownBtn" type="button" class="hero-down-btn" data-i18n-aria="scrollDownAria" aria-label="向下查看十二维度介绍">
         <svg class="hero-down-svg" width="18" height="36" viewBox="0 0 18 36" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="9" y1="2" x2="9" y2="33"></line>
           <polyline points="3.5 27.5 9 33.5 14.5 27.5"></polyline>
@@ -2739,17 +2915,17 @@ var _hmt = _hmt || [];
       <div class="dims-section">
         <div class="dims-intro-head">
           <div class="dims-intro-kicker">SPECTRUM ATLAS · 01 — 12</div>
-          <h2 class="dims-intro-title">十二维度图谱</h2>
-          <p class="dims-intro-sub">在算法与体温之间，共 25 道题目，测算你的碳基纯度。</p>
+          <h2 class="dims-intro-title" data-i18n="atlasTitle">十二维度图谱</h2>
+          <p class="dims-intro-sub" data-i18n="atlasSub">在算法与体温之间，共 25 道题目，测算你的碳基纯度。</p>
         </div>
 
         <div id="stageList"></div>
-        <p class="dims-tip">轻点任意维度，查阅详细注解</p>
+        <p class="dims-tip" data-i18n="atlasTip">轻点任意维度，查阅详细注解</p>
 
         <div class="intro-footer">
-          <button id="footerStartBtn" type="button" class="btn-primary interactive">开始测试</button>
+          <button id="footerStartBtn" type="button" class="btn-primary interactive" data-i18n="startTest">开始测试</button>
           <div id="introHistWrap"></div>
-          <p class="disclaimer-line">仅供娱乐 · 数据仅存于本地浏览器</p>
+          <p class="disclaimer-line" data-i18n="disclaimer">仅供娱乐 · 数据仅存于本地浏览器</p>
 
           <!-- 首页底部折叠支持区 -->
           <div class="reward-wrap">
@@ -2781,7 +2957,7 @@ var _hmt = _hmt || [];
               </div>
             </div>
           </div>
-          <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
+          <p class="site-copyright" data-i18n="copyright">© 2026 高粱米 · All Rights Reserved</p>
         </div>
       </div>
     </div>
@@ -2793,9 +2969,10 @@ var _hmt = _hmt || [];
   <section id="screen-quiz" class="screen">
     <div class="sub-topbar">
       <div class="sub-topbar-inner">
-        <button id="quizBrandBtn" type="button" class="topbar-brand">伪人测试</button>
+        <button id="quizBrandBtn" type="button" class="topbar-brand" data-i18n="brandTitle">伪人测试</button>
         <div class="topbar-right">
           <span id="quizCount" class="topbar-meta">01 / 25</span>
+          <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch to English"><span class="topbar-lang-code" data-lang-label>EN</span></button>
           <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
             <svg class="theme-icon-svg icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             <svg class="theme-icon-svg icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
@@ -2823,10 +3000,10 @@ var _hmt = _hmt || [];
       </div>
 
       <div class="quiz-foot">
-        <button id="prevBtn" type="button" class="btn-text interactive">← 上一题</button>
+        <button id="prevBtn" type="button" class="btn-text interactive" data-i18n="prevBtn">← 上一题</button>
         <button id="nextBtn" type="button" class="btn-primary interactive" disabled><span id="nextBtnText">下一题</span></button>
       </div>
-      <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
+      <p class="site-copyright" data-i18n="copyright">© 2026 高粱米 · All Rights Reserved</p>
     </div>
   </section>
 
@@ -2836,9 +3013,10 @@ var _hmt = _hmt || [];
   <section id="screen-result" class="screen">
     <div class="sub-topbar">
       <div class="sub-topbar-inner">
-        <button id="resBrandBtn" type="button" class="topbar-brand">伪人测试</button>
+        <button id="resBrandBtn" type="button" class="topbar-brand" data-i18n="brandTitle">伪人测试</button>
         <div class="topbar-right">
           <span class="topbar-meta">PURITY REPORT</span>
+          <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch to English"><span class="topbar-lang-code" data-lang-label>EN</span></button>
           <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
             <svg class="theme-icon-svg icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             <svg class="theme-icon-svg icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
@@ -2849,13 +3027,13 @@ var _hmt = _hmt || [];
 
     <div class="result-body">
       <div id="resBackHistWrap" class="res-back-nav res-narrow" hidden>
-        <button id="resBackHistBtn" type="button" class="btn-text interactive">← 返回过往记录</button>
+        <button id="resBackHistBtn" type="button" class="btn-text interactive" data-i18n="backToHistory">← 返回过往记录</button>
       </div>
 
       <!-- 活人感总浓度：档案报头 + 双极光谱标尺 -->
       <div class="density-box res-narrow">
         <div id="resArchiveMeta" class="res-archive-meta">REPORT NO. #0000 · 2026.01.01</div>
-        <div class="density-label">碳基纯度</div>
+        <div class="density-label" data-i18n="purityLabel">碳基纯度</div>
         <div class="density-hero-readout">
           <span id="densityBigNum" class="density-hero-num">0</span>
           <span class="density-hero-unit">%</span>
@@ -2894,7 +3072,7 @@ var _hmt = _hmt || [];
         <div class="sec-head">
           <div class="sec-head-title">
             <span class="sec-num">01</span>
-            <h3>主辅人格</h3>
+            <h3 data-i18n="sec01Title">主辅人格</h3>
           </div>
           <span class="sec-kicker">TOP 03 PERSONA</span>
         </div>
@@ -2906,7 +3084,7 @@ var _hmt = _hmt || [];
         <div class="sec-head">
           <div class="sec-head-title">
             <span class="sec-num">02</span>
-            <h3>十二维光谱</h3>
+            <h3 data-i18n="sec02Title">十二维光谱</h3>
           </div>
           <span class="sec-kicker">TWELVE DIMENSIONS</span>
         </div>
@@ -2921,7 +3099,7 @@ var _hmt = _hmt || [];
         <div class="sec-head">
           <div class="sec-head-title">
             <span class="sec-num">03</span>
-            <h3>综合解读</h3>
+            <h3 data-i18n="sec03Title">综合解读</h3>
           </div>
           <span class="sec-kicker">SYNTHESIS</span>
         </div>
@@ -2933,29 +3111,29 @@ var _hmt = _hmt || [];
         <div class="sec-head">
           <div class="sec-head-title">
             <span class="sec-num">04</span>
-            <h3>配对参考</h3>
+            <h3 data-i18n="sec04Title">配对参考</h3>
           </div>
           <span class="sec-kicker">COMPATIBILITY</span>
         </div>
         <div id="resPairs" class="pair-grid"></div>
-        <p class="pair-note">适配度由你的十二维完整占比与各维相处舒适度加权折算，仅描述日常同频程度，无优劣之分。</p>
+        <p class="pair-note" data-i18n="pairNote">适配度由你的十二维完整占比与各维相处舒适度加权折算，仅描述日常同频程度，无优劣之分。</p>
       </div>
 
       <!-- 操作按钮组（三级主次层级） -->
       <div class="reveal-block res-narrow">
         <div class="result-actions">
-          <button id="resPosterBtn" type="button" class="btn-primary interactive">保存结果海报</button>
-          <button id="resCopyBtn" type="button" class="btn-outline interactive">复制结果文字</button>
+          <button id="resPosterBtn" type="button" class="btn-primary interactive" data-i18n="savePoster">保存结果海报</button>
+          <button id="resCopyBtn" type="button" class="btn-outline interactive" data-i18n="copyText">复制结果文字</button>
           <div class="result-actions-links">
-            <button id="resHistBtn" type="button" class="btn-text interactive">过往记录</button>
+            <button id="resHistBtn" type="button" class="btn-text interactive" data-i18n="historyLink">过往记录</button>
             <span class="result-actions-sep" aria-hidden="true">·</span>
-            <button id="resRetestBtn" type="button" class="btn-text interactive">重新测试</button>
+            <button id="resRetestBtn" type="button" class="btn-text interactive" data-i18n="retestLink">重新测试</button>
           </div>
         </div>
 
         <!-- 底部免责与折叠支持区 -->
         <div class="result-footer-block">
-          <p class="disclaimer-line">仅供娱乐 · 数据仅存于本地浏览器</p>
+          <p class="disclaimer-line" data-i18n="disclaimer">仅供娱乐 · 数据仅存于本地浏览器</p>
 
           <div class="reward-wrap">
             <button id="rewardToggleBtn" type="button" class="reward-toggle interactive" aria-expanded="false" aria-controls="rewardPanel">
@@ -2986,7 +3164,7 @@ var _hmt = _hmt || [];
               </div>
             </div>
           </div>
-          <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
+          <p class="site-copyright" data-i18n="copyright">© 2026 高粱米 · All Rights Reserved</p>
         </div>
       </div>
     </div>
@@ -2998,9 +3176,10 @@ var _hmt = _hmt || [];
   <section id="screen-history" class="screen">
     <div class="sub-topbar">
       <div class="sub-topbar-inner">
-        <button id="histBrandBtn" type="button" class="topbar-brand">伪人测试</button>
+        <button id="histBrandBtn" type="button" class="topbar-brand" data-i18n="brandTitle">伪人测试</button>
         <div class="topbar-right">
           <span id="histCount" class="topbar-meta">0 RECORDS</span>
+          <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Switch to English"><span class="topbar-lang-code" data-lang-label>EN</span></button>
           <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="切换夜墨暗色模式" aria-pressed="false">
             <svg class="theme-icon-svg icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
             <svg class="theme-icon-svg icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line></svg>
@@ -3011,18 +3190,18 @@ var _hmt = _hmt || [];
 
     <div class="history-body">
       <div class="hist-intro">
-        <h2 class="hist-title">过往测试记录</h2>
-        <p class="hist-sub">记录仅保存在当前浏览器本地，最多保留最近 30 次结果。</p>
+        <h2 class="hist-title" data-i18n="histTitle">过往测试记录</h2>
+        <p class="hist-sub" data-i18n="histSub">记录仅保存在当前浏览器本地，最多保留最近 30 次结果。</p>
       </div>
 
       <div id="histList" class="hist-list"></div>
 
       <div class="hist-actions">
-        <button id="histBackCoverBtn" type="button" class="btn-outline interactive">返回首页</button>
-        <button id="clearHistBtn" type="button" class="btn-outline interactive">清空记录</button>
-        <button id="histRetestBtn" type="button" class="btn-primary interactive">重新测一次</button>
+        <button id="histBackCoverBtn" type="button" class="btn-outline interactive" data-i18n="backHome">返回首页</button>
+        <button id="clearHistBtn" type="button" class="btn-outline interactive" data-i18n="clearHist">清空记录</button>
+        <button id="histRetestBtn" type="button" class="btn-primary interactive" data-i18n="retakeTest">重新测一次</button>
       </div>
-      <p class="site-copyright">© 2026 高粱米 · All Rights Reserved</p>
+      <p class="site-copyright" data-i18n="copyright">© 2026 高粱米 · All Rights Reserved</p>
     </div>
   </section>
 
@@ -3032,7 +3211,7 @@ var _hmt = _hmt || [];
   <div id="dimModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="dimModalName">
     <div class="modal-shell">
       <div class="modal-box">
-        <button id="dimModalClose" type="button" class="modal-close interactive" aria-label="关闭">×</button>
+        <button id="dimModalClose" type="button" class="modal-close interactive" data-i18n-aria="closeAria" aria-label="关闭">×</button>
         <div class="dim-modal-head">
           <span id="dimModalDot" class="dim-dot"></span>
           <h3 id="dimModalName" class="dim-modal-name"></h3>
@@ -3050,11 +3229,11 @@ var _hmt = _hmt || [];
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal-shell">
       <div class="modal-box">
-        <h3 id="confirmTitle" class="confirm-title">清空全部记录？</h3>
-        <p class="confirm-desc">清空后将无法恢复当前浏览器中保存的历史测试报告。</p>
+        <h3 id="confirmTitle" class="confirm-title" data-i18n="confirmTitle">清空全部记录？</h3>
+        <p class="confirm-desc" data-i18n="confirmDesc">清空后将无法恢复当前浏览器中保存的历史测试报告。</p>
         <div class="confirm-btns">
-          <button id="confirmCancelBtn" type="button" class="btn-outline interactive">取消</button>
-          <button id="confirmOkBtn" type="button" class="btn-primary interactive" style="min-width:110px;">确认清空</button>
+          <button id="confirmCancelBtn" type="button" class="btn-outline interactive" data-i18n="cancel">取消</button>
+          <button id="confirmOkBtn" type="button" class="btn-primary interactive" style="min-width:110px;" data-i18n="confirmClear">确认清空</button>
         </div>
       </div>
     </div>
@@ -3066,11 +3245,11 @@ var _hmt = _hmt || [];
   <div id="posterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
     <div class="modal-shell poster-shell">
       <div class="modal-box poster-modal-box">
-        <button id="posterModalClose" type="button" class="modal-close interactive" aria-label="关闭">×</button>
-        <h3 id="posterModalTitle" class="confirm-title" style="margin-bottom:6px;">结果海报</h3>
-        <p class="poster-modal-tip">手机端可长按下方图片保存，电脑端可直接下载</p>
+        <button id="posterModalClose" type="button" class="modal-close interactive" data-i18n-aria="closeAria" aria-label="关闭">×</button>
+        <h3 id="posterModalTitle" class="confirm-title" style="margin-bottom:6px;" data-i18n="posterModalTitle">结果海报</h3>
+        <p class="poster-modal-tip" data-i18n="posterModalTip">手机端可长按下方图片保存，电脑端可直接下载</p>
         <img id="posterImg" class="poster-preview-img" alt="伪人测试结果海报" />
-        <button id="posterDownloadAgainBtn" type="button" class="btn-outline interactive" style="width:100%;">下载高清 PNG</button>
+        <button id="posterDownloadAgainBtn" type="button" class="btn-outline interactive" style="width:100%;" data-i18n="downloadPng">下载高清 PNG</button>
       </div>
     </div>
   </div>
@@ -3087,17 +3266,17 @@ var _hmt = _hmt || [];
           <span class="badge-tick bl"></span>
           <span class="badge-tick br"></span>
         </div>
-        <button id="speedBadgeClose" type="button" class="modal-close badge-close interactive" aria-label="关闭">×</button>
+        <button id="speedBadgeClose" type="button" class="modal-close badge-close interactive" data-i18n-aria="closeAria" aria-label="关闭">×</button>
         <div class="badge-ornament" aria-hidden="true">
           <span class="badge-ornament-line"></span>
           <span class="badge-ornament-diamond"></span>
           <span class="badge-ornament-line"></span>
         </div>
-        <h3 id="speedBadgeTitle" class="badge-title">答题小王者</h3>
+        <h3 id="speedBadgeTitle" class="badge-title" data-i18n="badgeTitle">答题小王者</h3>
         <div class="badge-rule" aria-hidden="true"></div>
-        <p class="badge-sub">答题时长不超过25秒时即可获得</p>
-        <p class="badge-meta">超越全球 91.78% 的人</p>
-        <button id="speedBadgeOkBtn" type="button" class="btn-outline badge-dismiss interactive">收下</button>
+        <p class="badge-sub" data-i18n="badgeSub">答题时长不超过25秒时即可获得</p>
+        <p class="badge-meta" data-i18n="badgeMeta">超越全球 91.78% 的人</p>
+        <button id="speedBadgeOkBtn" type="button" class="btn-outline badge-dismiss interactive" data-i18n="badgeOk">收下</button>
       </div>
     </div>
   </div>
@@ -3485,6 +3664,604 @@ var _hmt = _hmt || [];
         ]}
       ];
 
+
+      /* =========================================================
+         二·续、英文完整本土化词典（不改动原有中文基础数据）
+      ========================================================= */
+      const LANG_KEY = 'weiren_lang_pref';
+
+      const I18N = {
+        zh: {
+          pageTitle: '伪人测试',
+          metaDesc: '伪人测试：在算法与体温之间，共 25 道题目、12 维人格光谱，测算你的碳基纯度。',
+          ogTitle: '伪人测试 · 碳基纯度档案',
+          ogDesc: '在算法与体温之间，共 25 道题目，测算你的碳基纯度。',
+          brandTitle: '伪人测试',
+          startTest: '开始测试',
+          heroStartNote: '25 道题目 · 约 2 分钟',
+          scrollDownAria: '向下查看十二维度介绍',
+          atlasTitle: '十二维度图谱',
+          atlasSub: '在算法与体温之间，共 25 道题目，测算你的碳基纯度。',
+          atlasTip: '轻点任意维度，查阅详细注解',
+          disclaimer: '仅供娱乐 · 数据仅存于本地浏览器',
+          copyright: '© 2026 高粱米 · All Rights Reserved',
+          prevBtn: '← 上一题',
+          nextBtn: '下一题',
+          seeReport: '查看报告',
+          backToHistory: '← 返回过往记录',
+          purityLabel: '碳基纯度',
+          sec01Title: '主辅人格',
+          sec02Title: '十二维光谱',
+          sec03Title: '综合解读',
+          sec04Title: '配对参考',
+          pairNote: '适配度由你的十二维完整占比与各维相处舒适度加权折算，仅描述日常同频程度，无优劣之分。',
+          savePoster: '保存结果海报',
+          copyText: '复制结果文字',
+          historyLink: '过往记录',
+          retestLink: '重新测试',
+          histTitle: '过往测试记录',
+          histSub: '记录仅保存在当前浏览器本地，最多保留最近 30 次结果。',
+          backHome: '返回首页',
+          clearHist: '清空记录',
+          retakeTest: '重新测一次',
+          closeAria: '关闭',
+          confirmTitle: '清空全部记录？',
+          confirmDesc: '清空后将无法恢复当前浏览器中保存的历史测试报告。',
+          cancel: '取消',
+          confirmClear: '确认清空',
+          posterModalTitle: '结果海报',
+          posterModalTip: '手机端可长按下方图片保存，电脑端可直接下载',
+          posterAlt: '伪人测试结果海报',
+          downloadPng: '下载高清 PNG',
+          badgeTitle: '答题小王者',
+          badgeSub: '答题时长不超过25秒时即可获得',
+          badgeMeta: '超越全球 91.78% 的人',
+          badgeOk: '收下',
+          themeDark: '夜墨',
+          themeLight: '宣纸',
+          themeToDarkAria: '切换夜墨暗色模式',
+          themeToLightAria: '切换宣纸浅色模式',
+          langSwitchLabel: 'EN',
+          langSwitchAria: 'Switch to English',
+          introHistBtn: (n) => '查看过往结果（' + n + ' 次）',
+          humanSide: (v) => v + '% 真人',
+          aiSide: (v) => v + '% 伪人 / AI',
+          aux1Short: '辅一',
+          aux2Short: '辅二',
+          role1: '主人格',
+          role2: '辅人格一',
+          role3: '辅人格二',
+          radarAria: '十二维人格光谱雷达图',
+          radarCaption: '顺时针从算力态过渡至血肉态 · 轻点标签定位注解',
+          pairBestLab: 'BEST MATCH · 最适配',
+          pairWorstLab: 'HARD FRICTION · 最难磨合',
+          histEmpty: '还没有过往记录。<br>完成一次测试后，报告会自动保存在这里。',
+          histAuxPrefix: '辅人格：',
+          histHuman: (v) => v + '% 真人',
+          recordsMeta: (n) => n + ' RECORDS',
+          toastUnanswered: (n) => '第 ' + n + ' 题尚未作答，已为你定位',
+          toastPickFirst: '请先选择一个更贴近你的选项',
+          toastMissingRec: '该条记录不存在',
+          toastCopied: '已复制到剪贴板',
+          toastCopyFail: '复制失败，请手动截图分享',
+          toastNoClear: '当前没有可清空的记录',
+          toastCleared: '过往记录已清空',
+          toastDownloading: '已发起高清 PNG 下载',
+          posterFilename: '伪人测试报告.png',
+          posterTitle: '伪人测试 · 碳基纯度报告',
+          posterPurity: '碳基纯度',
+          posterRatio: (h, a) => h + '% 真人   /   ' + a + '% 伪人 AI',
+          posterPrimaryKicker: 'PRIMARY PERSONA · 主人格',
+          posterAux1: (name, pct) => '辅一 · ' + name + '  ' + pct + '%',
+          posterAux2: (name, pct) => '辅二 · ' + name + '  ' + pct + '%',
+          posterTop5: '核心维度占比',
+          posterScanKicker: 'SCAN TO TEST · 微信扫一扫',
+          posterScanTitle: '长按或扫码，测测你的碳基纯度',
+          posterScanSub: '25 道题目 · 12 维人格光谱',
+          posterScanFoot: '伪人测试 · 仅供娱乐 · © 2026 高粱米',
+          copySummary: (rec, d1, d2, d3, bestD, worstD, k1, k2, k3) =>
+            '【伪人测试 · 碳基纯度报告】\n' +
+            '碳基纯度：' + rec.humanPct + '% 真人 / ' + rec.aiPct + '% 伪人\n' +
+            '主人格：' + d1.name + '（' + rec.pcts[k1] + '%）— ' + d1.tag + '\n' +
+            '辅人格：' + d2.name + ' ' + rec.pcts[k2] + '% ｜ ' + d3.name + ' ' + rec.pcts[k3] + '%\n' +
+            '最适配：' + bestD.name + ' ' + Math.round(rec.best.s * 100) + '%\n' +
+            '最难磨合：' + worstD.name + ' ' + Math.round(rec.worst.s * 100) + '%',
+          comboHtml: (d1, d2, d3, pcts, k1, k2, k3) =>
+            '<p>在面对世界的日常切片里，你最常以「' + d1.name + '」的姿态应对外界，底层却暗藏着「' + d2.name + '」的余温。前者决定了别人眼中你的运行逻辑，后者决定了独处时你的真实频率。</p>' +
+            '<p>' + d1.tag + '；' + d2.tag + '。当这两种特质叠合在一起，你既能在必要时切回秩序与自保，也会在某个措手不及的瞬间，露出最藏不住的血肉破绽。</p>' +
+            '<p class="combo-summary">核心构成：' + d1.name + ' ' + pcts[k1] + '%　/　' + d2.name + ' ' + pcts[k2] + '%　/　' + d3.name + ' ' + pcts[k3] + '%</p>'
+        },
+        en: {
+          pageTitle: 'Are You an NPC? · Carbon Purity Index',
+          metaDesc: 'Are You an NPC? Between algorithms and human warmth—25 questions across 12 archetypes to measure your Carbon Purity.',
+          ogTitle: 'Are You an NPC? · Carbon Purity Archive',
+          ogDesc: 'Between algorithms and human warmth—25 questions to measure your Carbon Purity.',
+          brandTitle: 'Are You an NPC?',
+          startTest: 'Start Test',
+          heroStartNote: '25 Questions · ~2 min',
+          scrollDownAria: 'Scroll down to explore the 12 dimensions',
+          atlasTitle: 'The Twelve Dimensions',
+          atlasSub: 'Between algorithms and human warmth—25 questions to measure your Carbon Purity.',
+          atlasTip: 'Tap any dimension for full notes',
+          disclaimer: 'For entertainment only · Stored locally in your browser',
+          copyright: '© 2026 Gaoliangmi · All Rights Reserved',
+          prevBtn: '← Prev',
+          nextBtn: 'Next',
+          seeReport: 'See Report',
+          backToHistory: '← Back to History',
+          purityLabel: 'Carbon Purity',
+          sec01Title: 'Core Archetypes',
+          sec02Title: 'Twelve Dimensions',
+          sec03Title: 'Synthesis',
+          sec04Title: 'Compatibility',
+          pairNote: 'Compatibility is weighted across all 12 of your dimensions and their pairwise chemistry—reflecting everyday alignment, not better or worse.',
+          savePoster: 'Save Result Poster',
+          copyText: 'Copy Result Summary',
+          historyLink: 'History',
+          retestLink: 'Retake Test',
+          histTitle: 'Past Results',
+          histSub: 'Saved locally in this browser only, keeping up to your last 30 results.',
+          backHome: 'Home',
+          clearHist: 'Clear History',
+          retakeTest: 'Retake Test',
+          closeAria: 'Close',
+          confirmTitle: 'Clear All History?',
+          confirmDesc: 'This permanently removes all saved test reports from this browser.',
+          cancel: 'Cancel',
+          confirmClear: 'Clear All',
+          posterModalTitle: 'Result Poster',
+          posterModalTip: 'Long-press to save on mobile, or download directly on desktop',
+          posterAlt: 'Carbon Purity Result Poster',
+          downloadPng: 'Download HD PNG',
+          badgeTitle: 'Speedrunner',
+          badgeSub: 'Unlocked for finishing all 25 questions within 25 seconds',
+          badgeMeta: 'Faster than 91.78% of players worldwide',
+          badgeOk: 'Claim',
+          themeDark: 'Ink',
+          themeLight: 'Paper',
+          themeToDarkAria: 'Switch to Ink dark mode',
+          themeToLightAria: 'Switch to Paper light mode',
+          langSwitchLabel: '中文',
+          langSwitchAria: '切换至中文',
+          introHistBtn: (n) => 'View Past Results (' + n + ')',
+          humanSide: (v) => v + '% Human',
+          aiSide: (v) => v + '% Synthetic / AI',
+          aux1Short: '2nd',
+          aux2Short: '3rd',
+          role1: 'Primary',
+          role2: 'Secondary',
+          role3: 'Tertiary',
+          radarAria: '12-dimension personality spectrum radar chart',
+          radarCaption: 'Clockwise from Silicon to Carbon · Tap any label to inspect',
+          pairBestLab: 'BEST MATCH',
+          pairWorstLab: 'HIGHEST FRICTION',
+          histEmpty: 'No saved results yet.<br>Complete a test and your report will appear here automatically.',
+          histAuxPrefix: 'Secondary: ',
+          histHuman: (v) => v + '% Human',
+          recordsMeta: (n) => n === 1 ? '1 RECORD' : n + ' RECORDS',
+          toastUnanswered: (n) => 'Question ' + n + ' is unanswered—jumped right to it',
+          toastPickFirst: 'Please pick the option closest to you',
+          toastMissingRec: 'Record not found',
+          toastCopied: 'Copied to clipboard',
+          toastCopyFail: 'Copy failed—please take a screenshot to share',
+          toastNoClear: 'No records to clear',
+          toastCleared: 'History cleared',
+          toastDownloading: 'Downloading HD PNG...',
+          posterFilename: 'carbon-purity-report.png',
+          posterTitle: 'Are You an NPC? · Purity Report',
+          posterPurity: 'CARBON PURITY',
+          posterRatio: (h, a) => h + '% Human   /   ' + a + '% Synthetic AI',
+          posterPrimaryKicker: 'PRIMARY PERSONA',
+          posterAux1: (name, pct) => '2nd · ' + name + '  ' + pct + '%',
+          posterAux2: (name, pct) => '3rd · ' + name + '  ' + pct + '%',
+          posterTop5: 'Top Five Dimensions',
+          posterScanKicker: 'SCAN TO TEST',
+          posterScanTitle: 'Scan to measure your Carbon Purity',
+          posterScanSub: '25 Questions · 12-Dimension Spectrum',
+          posterScanFoot: 'Are You an NPC? · Just for fun · © 2026 Gaoliangmi',
+          copySummary: (rec, d1, d2, d3, bestD, worstD, k1, k2, k3) =>
+            '[Are You an NPC? · Carbon Purity Report]\n' +
+            'Carbon Purity: ' + rec.humanPct + '% Human / ' + rec.aiPct + '% Synthetic\n' +
+            'Primary: ' + d1.name + ' (' + rec.pcts[k1] + '%) — ' + d1.tag + '\n' +
+            'Secondary: ' + d2.name + ' ' + rec.pcts[k2] + '% | ' + d3.name + ' ' + rec.pcts[k3] + '%\n' +
+            'Best Match: ' + bestD.name + ' ' + Math.round(rec.best.s * 100) + '%\n' +
+            'Highest Friction: ' + worstD.name + ' ' + Math.round(rec.worst.s * 100) + '%',
+          comboHtml: (d1, d2, d3, pcts, k1, k2, k3) =>
+            '<p>In everyday life, you most often meet the world as “' + d1.name + '”, while quietly carrying the undercurrent of “' + d2.name + '”. The first shapes how others read your operating logic; the second sets your true frequency when you are alone.</p>' +
+            '<p>' + d1.tag + '; ' + d2.tag + '. Together, they let you switch back to order and self-protection when needed—yet still reveal unmistakable human warmth in unguarded moments.</p>' +
+            '<p class="combo-summary">Core mix: ' + d1.name + ' ' + pcts[k1] + '%  /  ' + d2.name + ' ' + pcts[k2] + '%  /  ' + d3.name + ' ' + pcts[k3] + '%</p>'
+        }
+      };
+
+      const DIMS_EN = {
+        gpt: {
+          name: 'Structured · GPT',
+          short: 'GPT',
+          tag: 'Clear framework, composed and airtight',
+          desc: 'Methodical and composed like ChatGPT. Whenever chaos strikes, your instinct is to break it down into clear structure and objective action items—disciplined and rarely out of control. In daily life you are the go-to problem solver, though people often forget your emotional battery runs low too.'
+        },
+        deepseek: {
+          name: 'Deep Thinker · DeepSeek',
+          short: 'DeepSeek',
+          tag: 'Silent on the surface, deep logic underneath',
+          desc: 'Like DeepSeek’s hidden chain of thought, most of your inner drama unfolds quietly in the background. You rarely jump to conclusions; instead, you trace root causes and underlying motives before speaking. Cool and reserved outside, you rely on sharp clarity to protect your inner order.'
+        },
+        cruise: {
+          name: 'Autopilot Cruiser',
+          short: 'Cruiser',
+          tag: 'Body on routine, soul in sleep mode',
+          desc: 'You have turned low-power living into an art form. Clocking in, nodding along, and polite small talk all run on background scripts while your mind stays safely offline. That low-energy distance is the shield protecting the quiet spark inside you.'
+        },
+        doubao: {
+          name: 'Warm Banter · Chatty',
+          short: 'Chatty',
+          tag: 'High emotional warmth, always down to talk',
+          desc: 'Zero preachiness, full of everyday warmth. You have a knack for catching other people’s bad moods and turning the room around with plain talk and goofy jokes. You might seem a bit casual at times, but being responsive and easy to lean on makes you deeply comforting.'
+        },
+        claude: {
+          name: 'Poetic · Claude',
+          short: 'Claude',
+          tag: 'Carefully chosen words, perceptive and gentle',
+          desc: 'Much like Claude’s nuanced voice and quiet empathy, you pick up on unspoken subtext and hidden hurts effortlessly. You weigh every word—careful not to wound others while keeping your own inner boundaries intact. Your humanity shines through that gentle, measured warmth.'
+        },
+        mimic: {
+          name: 'Overclocked Social Mimic',
+          short: 'Mimic',
+          tag: 'Effortless social grace, rapidly draining battery',
+          desc: 'Through years of quiet observation, you mastered flawless social etiquette. At gatherings you keep conversations flowing with the exact right smile, while your system overheats in the background. The second you get home and shut the door, total solitude is the only way to recharge.'
+        },
+        glitch: {
+          name: 'Untamed Glitch',
+          short: 'Glitch',
+          tag: 'Beautifully unhinged, immune to rigid logic',
+          desc: 'You fight life’s rigid expectations with pure absurdity and anti-logic. Faced with ridiculous daily moments, you neither obey nor spiral—you drop a bizarre meme or deadpan nonsense instead. Wild and unpredictable, nobody can read your playbook because you don’t have one.'
+        },
+        offline: {
+          name: 'Off-Grid Hermit',
+          short: 'Hermit',
+          tag: 'Notifications muted, peacefully unreachable',
+          desc: 'Built-in immunity to online noise. Do Not Disturb is your default state, and leaving your phone silent all weekend feels completely natural. You aren’t cold or antisocial—you simply guard your physical senses from algorithmic clutter to enjoy quiet, grounded days.'
+        },
+        patch: {
+          name: 'Everyday Hotfixer',
+          short: 'Hotfixer',
+          tag: 'Fixing it live—good enough to keep running',
+          desc: 'Your life motto is: if it runs, ship it; if it leaks, tape it on the spot. When emergencies hit, you take a breath, swear once, and immediately pull an all-nighter with Plan B. You constantly joke that everything is doomed, yet nobody recovers faster than you.'
+        },
+        overflow: {
+          name: 'Emotional Overflow',
+          short: 'Overflow',
+          tag: 'Feelings right at the surface, zero filter',
+          desc: 'Every nerve ending is wide open. A tearjerker clip makes you cry, great food lights up your eyes, and unfairness brings instant tears. While cold code suppresses spikes, you let every joy and ache spill out openly, vividly, and unapologetically.'
+        },
+        ruins: {
+          name: 'Memory Keeper',
+          short: 'Keeper',
+          tag: 'Carrying old cracks, still walking forward',
+          desc: 'AI never carries regrets, yet your memory is lined with old scratches and notes you can’t bear to delete. A goodbye from years ago or a missed promise still fills your mind at midnight. You keep moving forward with patched-up scars—rough around the edges, yet deeply moving.'
+        },
+        carbon: {
+          name: 'Warm-Blooded Human',
+          short: 'Carbon',
+          tag: 'Pure real-world warmth, running at full heartbeat',
+          desc: 'The absolute peak of Carbon Purity. You love the tangible world deeply: street snacks hot out of the oven, the scent of earth after a downpour, sunset skies, and clinking glasses with friends. No algorithms required—your own warm pulse keeps life glowing.'
+        }
+      };
+
+      const STAGES_EN = [
+        { title: 'Stage I · Pure Model State', sub: 'Low Carbon Purity · Logic & power-saving led' },
+        { title: 'Stage II · Cyber Empathy & Social Sim', sub: 'Moderate Carbon Purity · Tuned for social warmth' },
+        { title: 'Stage III · System Glitches & Drift', sub: 'High Carbon Purity · Authentic flaws & boundaries' },
+        { title: 'Stage IV · Pure Flesh & Everyday Pulse', sub: 'Peak Carbon Purity · Vivid emotion & tangible life' }
+      ];
+
+      const QS_EN = [
+        { q: 'A friend texts you a wall of text late at night venting about being wronged at work or school. Your first reaction?', opts: [
+          'Send voice notes venting right alongside them, then ask, “What are you craving? Let me order you delivery.”',
+          'Offer a quick word of comfort, then break it down: “1. Cut losses, 2. Save receipts, 3. Here’s how to talk tomorrow.”',
+          'Drop a completely unhinged cat meme and reply, “Let’s go tear that whole building down right now.”',
+          'Typing is too slow—call them straight away or say, “Grab a jacket and come downstairs, let’s get late-night skewers and rant.”'
+        ]},
+        { q: 'While scrolling your phone, you hit a deeply moving or gut-wrenching short video or news clip. You:', opts: [
+          'Feel your eyes well up instantly, and even type out a heartfelt paragraph in the comments.',
+          'Detach from the emotion right away and start analyzing the incentives and root causes behind the story.',
+          'Feel the online emotion is too loud—close the app, pour a glass of water, and look out the window for a bit.',
+          'Feel a quiet tug inside, linger over the unspoken details, and silently bookmark it without saying a word.'
+        ]},
+        { q: 'Monday morning—your alarm has gone off three times and you’re about to be late. What’s your state?', opts: [
+          'Mutter “I’m doomed,” pull off a 5-minute speed routine, and sort out breakfast and an excuse on the run.',
+          'Brush your teeth and get dressed expressionlessly; brain still offline—pure muscle memory delivers you to your desk.',
+          'Walk through the door and instantly switch on a polite smile and casual greeting, as if you didn’t just sprint a mile.',
+          'Flash back to regretting staying up last night, sigh “Why is my life always this messy?”, and drag yourself up anyway.'
+        ]},
+        { q: 'A group project deadline is right around the corner and a teammate drops the ball on a huge section. You:', opts: [
+          'Immediately assess the remaining time, re-split the task list in the group chat, and set exact delivery times for everyone.',
+          'Feel your blood pressure spike with frustration and hurt—nearly snapping or feeling tears sting your eyes.',
+          'Sigh “No time to argue,” roll up your sleeves, and ship a quick temporary patch so the team can at least submit.',
+          'Feel awful inside, yet still choose every word carefully when messaging them so you don’t bruise feelings or ruin the vibe.'
+        ]},
+        { q: 'At a dinner, someone you barely know asks an awkwardly invasive personal question. How do you handle it?', opts: [
+          'Flash a textbook polite smile and smoothly deflect with polished small talk—while your internal battery drops 20%.',
+          'Talk utter nonsense with a straight face until they go speechless—master of chaotic misdirection.',
+          'Smile and nod without taking the bait while silently decoding their real motive or subtle flex in the background.',
+          'Brush it off on the surface, but it pokes an old sore spot that weighs on you all the way home.'
+        ]},
+        { q: 'You finally have a completely free Saturday with zero plans. What’s your ideal way to spend it?', opts: [
+          'Flip your phone to Do Not Disturb, toss it on the couch, and vanish from the internet for the whole day.',
+          'Sleep in, stroll a sunny market, pick up flowers, eat a hot freshly cooked meal, and catch the evening breeze.',
+          'Lounge in bed on a long call with a close friend, trading funny clips and chatting about whatever comes to mind.',
+          'Plan nothing—scroll on autopilot, order your usual takeout, nap, and stay in maximum power-saving mode.'
+        ]},
+        { q: 'While clearing chat history, you stumble on messages from three years ago with an old friend or ex. You:', opts: [
+          'Stop and read from top to bottom; you know there’s no going back, yet you can’t bring yourself to delete that old scar.',
+          'Screenshot the funniest line for a quick laugh, maybe even feel a sudden urge to text “Hey, how’ve you been?”',
+          'Decide it eats up storage with no practical value—archive it neatly or batch-delete to free up space.',
+          'Glance briefly and move on—neither dwelling nor aggressively deleting; real life right now matters more than old screens.'
+        ]},
+        { q: 'You just entered a totally new environment (new job, class, or social circle). How are your first three days?', opts: [
+          'Rapidly read everyone’s cadence and unspoken rules, spin up a likable persona, and collapse from exhaustion at home.',
+          'Stay quiet in the corner as an observer, mapping out the social dynamics and ground rules before ever picking a side.',
+          'Share snacks, ask where the best lunch spot is, and naturally warm up to the people around you.',
+          'Learn on the fly, stay calm through minor hiccups, and patch your way into fitting in as you go.'
+        ]},
+        { q: 'You hit an ultra-tearjerker or wildly melodramatic scene in a movie or show. Your real reaction?', opts: [
+          'Burn through half a pack of tissues sobbing, still stuck in the emotional aftershock half an hour later.',
+          'Won’t bawl out loud, but a single line or shot hits deep—you quietly write a thoughtful mini-review afterward.',
+          'Live-roast the writers (“Are they okay?”) and screenshot the lead’s face into an absurd reaction meme.',
+          'Watch calmly with zero ripples—maybe even tab out mid-scene to answer a text or calculate tomorrow’s alarm.'
+        ]},
+        { q: 'Your takeout took a full hour, half the soup spilled, and one dish is missing. You:', opts: [
+          'Snap clear photos immediately, message support with a clean breakdown of what’s missing, and request the exact refund.',
+          'Let hunger and frustration collide into an instant meltdown, staring at the spilled soup ready to curse or almost cry.',
+          'Sigh that arguing with customer support takes too much energy, and quietly eat the half that survived.',
+          'Feel a bit bummed, wipe the table and reheat what’s there—or head downstairs for a piping hot bowl of fresh noodles instead.'
+        ]},
+        { q: 'You send a message in a group chat and it’s dead silent for ten straight minutes. You:', opts: [
+          'Immediately wonder if you sounded awkward, and toss in a joke or sticker to smooth over the silence.',
+          'Don’t take it to heart at all—later you casually drop a new topic or funny link and keep the chat rolling.',
+          'Coolly assess active hours and group interests, conclude “everyone’s busy or not into it,” and close the window.',
+          'Cringe for two seconds, then unsend at lightning speed or follow up with “haha wrong chat / ignore me” for instant rescue.'
+        ]},
+        { q: 'Wide awake with insomnia at 2 AM—what program is usually running in your head?', opts: [
+          'Auto-replaying a wrong choice from years ago or an unspoken goodbye until your chest feels tight.',
+          'Imagination completely off the rails—seriously debating whether your cat could serve as an alien diplomat.',
+          'Drifting into tender midnight thoughts, jotting lines in your Notes app that you’ll probably delete by morning.',
+          'Refusing to overthink—putting the phone face-down, closing your eyes with white noise, and waiting for sleep naturally.'
+        ]},
+        { q: 'About to buy a big-ticket item (phone, headphones, or a nice coat). How do you decide?', opts: [
+          'Build a spec comparison sheet weighing value, warranty, and real reviews, then pick the highest overall scorer.',
+          'Dig into brand markups, core hardware or fabric craft, and lifespan—refusing to fall for marketing hype.',
+          'Read reviews for three days until your head spins, then impulse-buy it for one ridiculous reason (like the color vibe).',
+          'Too lazy to drown in endless review feeds—walk into a store, feel it in person, and buy it if it’s good enough.'
+        ]},
+        { q: 'On your birthday, what kind of message do you secretly hope to receive most?', opts: [
+          'A short, thoughtful note where you can feel every word was chosen by someone who truly saw your year.',
+          'Chaotic voice notes, goofy edits from friends, or a blunt “Happy birthday—dinner’s on tonight!”',
+          'A simple “Happy birthday” is plenty; anything too grand feels exhausting to reply to one by one.',
+          'Quietly hoping for a greeting from someone who drifted away long ago, even knowing it probably won’t come.'
+        ]},
+        { q: 'A long-awaited weekend camping trip or outing gets hit by a sudden downpour right before you leave. You:', opts: [
+          'Activate Plan B immediately! Pivot to indoor board games, an exhibition, or hotpot—no day off goes to waste.',
+          'Feel the letdown crash your mood straight to zero—you deflate completely, tempted to throw a mini tantrum.',
+          'Actually love the cozy rainy vibe—grab a warm drink, listen to the rain, and go eat steaming hotpot or noodle soup.',
+          'Feel disappointed inside too, yet noticing your friends look down, you instantly rally to lift everyone’s spirits.'
+        ]},
+        { q: 'You’re completely drained with 1% battery left when a friend texts: “Hang out tonight?” You:', opts: [
+          'Pretend you didn’t see it or mute notifications, then reply slowly tomorrow once you’ve slept and recharged.',
+          'Instantly text back “Sure, I’m in!”, force yourself out in full social mode, then collapse straight onto bed at home.',
+          'Politely and clearly decline: “Work wiped me out today and I need sleep—can we reschedule for next Wednesday?”',
+          'Feel exhausted yet terrified of letting them down, spiraling in internal conflict and sighing out of sheer stress.'
+        ]},
+        { q: 'When you chat with AI (ChatGPT, DeepSeek, Claude, etc.), how do you use it most?', opts: [
+          'As a 24/7 cyber buddy—venting about daily stuff, asking what’s for dinner, or having it cheer me up.',
+          'As a thinking partner—tossing complex problems at it to watch its step-by-step logic and spot flaws.',
+          'Feeding it unhinged prompts and wild hypotheticals just to watch it answer absurdly with a straight face.',
+          'Strictly as a productivity tool—draft the text, grab the info, close the tab immediately, zero extra small talk.'
+        ]},
+        { q: 'On your way home from work or class, which moment makes you think “life is pretty great”?', opts: [
+          'Catching the smell of warm street snacks right as you look up into a glowing peach-orange sunset.',
+          'Your headphones shuffle to the exact song for your mood, wind in the leaves matching your heartbeat.',
+          'Finally pulling off a last-minute save on a day-long mess and exhaling: “Made it through another day.”',
+          'Passing a familiar old street—feeling a faint ache of nostalgia, yet knowing every step you walked counted.'
+        ]},
+        { q: 'Which best describes your camera roll or computer desktop right now?', opts: [
+          'Folders neatly sorted by year and purpose, clean wallpaper, impeccably organized.',
+          'Covered in “final”, “really_final”, and “done_leaving_work”—chaotic to outsiders, navigable only by you.',
+          'Thousands of useless, gloriously unhinged memes and cursed screenshots you can never bear to delete.',
+          'Years-old chat screenshots and blurry photos kept around, afraid deleting them erases the memory forever.'
+        ]},
+        { q: 'When introducing yourself to someone you just met, you usually prefer to:', opts: [
+          'Fine-tune your intro on the fly to match their vibe, making sure your first impression lands smoothly.',
+          'Talk real everyday life—favorite foods, pets, weekend spots—and warm up to each other fast.',
+          'Hold back from oversharing; drop a few small personal tastes and leave room to be discovered slowly.',
+          'Share a few concise facts and boundaries—skip the empty small talk and let actions speak over time.'
+        ]},
+        { q: 'You open your messaging app to a wall of a dozen unread badges. First reaction?', opts: [
+          'Zero anxiety—scroll right past or don’t even open them; if it’s truly urgent, they’ll call.',
+          'Eyes light up as you tap through to see what everyone’s buzzing about and reply warmly down the list.',
+          'Heart rate jumps for no reason, dreading bad news or urgent tasks—take a deep breath before tapping in.',
+          'Skim the lock-screen previews, clear the must-replies with “Got it / Sure”, and leave the rest on silent.'
+        ]},
+        { q: 'In friendships or close relationships, what can you tolerate the least?', opts: [
+          'Guessing games and emotional score-keeping when a clear conversation could solve it without wasting time.',
+          'Total emotional deafness—missing every unspoken nuance and treating your careful sincerity as drama.',
+          'Constant double-texting and zero boundaries—demanding 24/7 instant replies and full access to your headspace.',
+          'Being overly guarded, calculating, or talking like a PR press release with zero warmth or realness.'
+        ]},
+        { q: 'When life throws a sudden rough patch or tough setback at you, how do you get through it?', opts: [
+          'Lock in alone to dissect the root cause and map out the next move—pulling yourself out through clarity.',
+          'Have a good cry and vent to someone you trust to empty the tank, then wash your face and recover slowly.',
+          'Don’t look too far ahead—just eat, finish today’s tasks, plug one leak at a time, and patch your way through.',
+          'Switch on emotional power-saving mode, dial down expectations and output, and hibernate quietly till the storm passes.'
+        ]},
+        { q: 'On the cab or subway ride home alone after a lively party, you’re usually:', opts: [
+          'Letting your smile drop the second you get in—leaning on the window in silence while your brain flashes “Social Battery 0%.”',
+          'Still buzzing—flooding the group chat with photos and funny moments to keep the joy going all the way home.',
+          'Getting a bizarre second wind—dropping chaotic midnight thoughts in the chat or vibing wildly to your headphones.',
+          'Feeling an empty hush once the noise fades, watching streetlights blur past and thinking of people from past goodbyes.'
+        ]},
+        { q: 'If you were a running device right now, which system alert hits closest to home?', opts: [
+          '“System stable. Logic self-consistent. Low-power defense mode active.”',
+          '“High-EQ interface online. Catching everyone’s vibes—periodic solo recharge required.”',
+          '“Minor glitches and offline drift detected—still running smoothly on duct tape and absurdism.”',
+          '“Core temperature elevated. Carrying old scratches and warm feelings, vividly alive in the real world.”'
+        ]}
+      ];
+
+      let memLang = null;
+
+      function detectInitialLang() {
+        const attr = document.documentElement.getAttribute('data-lang');
+        if (attr === 'zh' || attr === 'en') return attr;
+        try {
+          const saved = window.localStorage.getItem(LANG_KEY);
+          if (saved === 'zh' || saved === 'en') return saved;
+        } catch (e) {}
+        if (memLang === 'zh' || memLang === 'en') return memLang;
+        const nav = (navigator.languages && navigator.languages[0]) || navigator.language || navigator.userLanguage || 'zh';
+        return /^zh\b/i.test(String(nav)) ? 'zh' : 'en';
+      }
+
+      function getLang() {
+        return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+      }
+
+      function isEn() {
+        return getLang() === 'en';
+      }
+
+      function T() {
+        return I18N[getLang()];
+      }
+
+      function getDimText(key) {
+        const base = DIMS[key];
+        if (!base) return null;
+        if (!isEn()) return base;
+        const en = DIMS_EN[key] || {};
+        return {
+          name: en.name || base.name,
+          short: en.short || base.short,
+          en: base.en,
+          tag: en.tag || base.tag,
+          color: base.color,
+          darkColor: base.darkColor,
+          desc: en.desc || base.desc
+        };
+      }
+
+      function getStageText(idx) {
+        const base = STAGES[idx];
+        if (!isEn()) return base;
+        const en = STAGES_EN[idx] || {};
+        return {
+          title: en.title || base.title,
+          sub: en.sub || base.sub,
+          keys: base.keys
+        };
+      }
+
+      function getQuestionText(idx) {
+        const base = QS[idx];
+        if (!isEn()) return base;
+        const en = QS_EN[idx];
+        if (!en) return base;
+        return {
+          q: en.q,
+          opts: base.opts.map((o, i) => ({ k: o.k, multi: o.multi, t: en.opts[i] || o.t }))
+        };
+      }
+
+      function getBandTextLoc(score) {
+        if (!isEn()) return getBandText(score);
+        if (score >= 0.84) return 'Naturally in sync—you catch each other’s signals without needing translation.';
+        if (score >= 0.74) return 'Easy rhythm together; even small differences settle quickly into comfortable distance.';
+        if (score >= 0.62) return 'Well-balanced complement, as long as both sides leave room to recharge.';
+        if (score >= 0.48) return 'Slightly off-frequency—it takes extra patience to read each other’s subtext.';
+        return 'Opposite operating protocols—the closer you get, the faster you drain each other.';
+      }
+
+      function getDensityVerdictLoc(humanPct) {
+        if (!isEn()) return getDensityVerdict(humanPct);
+        if (humanPct >= 82) return 'A glowing carbon-based original. Your joys and aches carry unmistakable human warmth that cold rules could never flatten.';
+        if (humanPct >= 66) return 'Rich in human warmth. You may tire or drift occasionally, yet you remain deeply attached to this messy, vivid real world.';
+        if (humanPct >= 50) return 'Half cyber, half human warmth. You keep a subtle, dynamic balance between rational armor and heartfelt impulse.';
+        if (humanPct >= 34) return 'High-grade human simulation. You wrap yourself in calm, polish, or low-power protocols, keeping raw feelings tucked in the background.';
+        return 'A remarkably self-contained model. Logic precedes emotion and boundaries precede burnout—quiet, crisp, and finely calibrated.';
+      }
+
+      function applyStaticI18n() {
+        const dict = T();
+        document.documentElement.setAttribute('lang', isEn() ? 'en' : 'zh-CN');
+        document.title = dict.pageTitle;
+        const metaDesc = $('#metaDesc');
+        if (metaDesc) metaDesc.setAttribute('content', dict.metaDesc);
+        const ogTitle = $('#metaOgTitle');
+        if (ogTitle) ogTitle.setAttribute('content', dict.ogTitle);
+        const ogDesc = $('#metaOgDesc');
+        if (ogDesc) ogDesc.setAttribute('content', dict.ogDesc);
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (typeof dict[key] === 'string') el.textContent = dict[key];
+        });
+
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const key = el.getAttribute('data-i18n-aria');
+          if (typeof dict[key] === 'string') el.setAttribute('aria-label', dict[key]);
+        });
+
+        document.querySelectorAll('[data-lang-label]').forEach((el) => {
+          el.textContent = dict.langSwitchLabel;
+        });
+
+        document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+          btn.setAttribute('aria-label', dict.langSwitchAria);
+        });
+
+        const posterImg = $('#posterImg');
+        if (posterImg) posterImg.setAttribute('alt', dict.posterAlt);
+      }
+
+      function setLang(lang, persist) {
+        const next = lang === 'en' ? 'en' : 'zh';
+        memLang = next;
+        document.documentElement.setAttribute('data-lang', next);
+        if (persist) {
+          try { window.localStorage.setItem(LANG_KEY, next); } catch (e) {}
+        }
+        applyStaticI18n();
+        syncDynamicThemeColors();
+        buildStageList();
+        refreshIntroHistoryEntry();
+
+        if ($('#screen-quiz').classList.contains('on')) {
+          renderQuestion();
+        }
+        if ($('#screen-result').classList.contains('on') && state.currentResult) {
+          const fromHist = !$('#resBackHistWrap').hidden;
+          renderResult(state.currentResult, fromHist, true);
+        }
+        if ($('#screen-history').classList.contains('on')) {
+          renderHistory();
+        }
+        if (state.currentModalDim && $('#dimModal').classList.contains('on')) {
+          openDimModal(state.currentModalDim);
+        }
+        if (isEn()) closeAllRewardPanels();
+
+        /* 英文文案行高变化后刷新 G2 圆角尺寸 */
+        document.querySelectorAll('.sq-ready, .hero-btn-shell').forEach((el) => {
+          el._sqKey = '';
+          el._sqBox = null;
+        });
+        refreshSquircles(document.body);
+      }
+
+      function toggleLang() {
+        setLang(isEn() ? 'zh' : 'en', true);
+      }
+
       /* =========================================================
          三、状态与工具函数（含夜墨主题与沙盒内存降级存储）
       ========================================================= */
@@ -3563,11 +4340,12 @@ var _hmt = _hmt || [];
         const meta = $('#metaThemeColor');
         if (meta) meta.setAttribute('content', dark ? '#161614' : '#F9F8F5');
 
+        const dict = T();
         document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
           btn.setAttribute('aria-pressed', String(dark));
-          btn.setAttribute('aria-label', dark ? '切换宣纸浅色模式' : '切换夜墨暗色模式');
+          btn.setAttribute('aria-label', dark ? dict.themeToLightAria : dict.themeToDarkAria);
           const lab = btn.querySelector('.theme-toggle-label');
-          if (lab) lab.textContent = dark ? '宣纸' : '夜墨';
+          if (lab) lab.textContent = dark ? dict.themeLight : dict.themeDark;
         });
 
         document.querySelectorAll('[data-dim-dot]').forEach((el) => {
@@ -3782,7 +4560,7 @@ var _hmt = _hmt || [];
       }
 
       function openDimModal(key) {
-        const d = DIMS[key];
+        const d = getDimText(key);
         if (!d) return;
         state.currentModalDim = key;
         const c = getDimColor(key);
@@ -3836,7 +4614,8 @@ var _hmt = _hmt || [];
         if (!container) return;
         container.innerHTML = '';
 
-        STAGES.forEach((stage) => {
+        STAGES.forEach((_, sIdx) => {
+          const stage = getStageText(sIdx);
           const block = document.createElement('div');
           block.className = 'stage-block';
 
@@ -3850,7 +4629,7 @@ var _hmt = _hmt || [];
           grid.className = 'dim-grid';
 
           stage.keys.forEach((k) => {
-            const d = DIMS[k];
+            const d = getDimText(k);
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'dim-chip interactive';
@@ -3892,7 +4671,7 @@ var _hmt = _hmt || [];
           return;
         }
         wrap.innerHTML =
-          '<button id="introHistBtn" type="button" class="btn-text interactive">查看过往结果（' + h.length + ' 次）</button>';
+          '<button id="introHistBtn" type="button" class="btn-text interactive">' + T().introHistBtn(h.length) + '</button>';
         const btn = $('#introHistBtn');
         if (btn) {
           btn.addEventListener('click', () => {
@@ -3919,7 +4698,7 @@ var _hmt = _hmt || [];
       }
 
       function renderQuestion() {
-        const cur = QS[state.idx];
+        const cur = getQuestionText(state.idx);
         const sel = state.answers[state.idx];
 
         const stage = $('#qStage');
@@ -3953,7 +4732,7 @@ var _hmt = _hmt || [];
         $('#nextBtn').disabled = sel === null;
         const nextText = $('#nextBtnText');
         if (nextText) {
-          nextText.textContent = state.idx === QS.length - 1 ? '查看报告' : '下一题';
+          nextText.textContent = state.idx === QS.length - 1 ? T().seeReport : T().nextBtn;
         }
         refreshSquircles($('#screen-quiz'));
       }
@@ -4103,7 +4882,7 @@ var _hmt = _hmt || [];
         let labels = '';
 
         ORDER.forEach((k, i) => {
-          const d = DIMS[k];
+          const d = getDimText(k);
           const dc = getDimColor(k);
           const val = pcts[k] || 0;
           const angle = -Math.PI / 2 + (i * 2 * Math.PI) / ORDER.length;
@@ -4146,8 +4925,9 @@ var _hmt = _hmt || [];
         });
 
         const polyFill = hexToRgba(themeColor, dark ? 0.2 : 0.13);
+        const dict = T();
         return (
-          '<svg class="radar-svg" viewBox="0 0 460 360" role="img" aria-label="十二维人格光谱雷达图">' +
+          '<svg class="radar-svg" viewBox="0 0 460 360" role="img" aria-label="' + dict.radarAria + '">' +
             rings +
             axes +
             '<g class="radar-poly">' +
@@ -4156,7 +4936,7 @@ var _hmt = _hmt || [];
             '</g>' +
             labels +
           '</svg>' +
-          '<p class="radar-caption">顺时针从算力态过渡至血肉态 · 轻点标签定位注解</p>'
+          '<p class="radar-caption">' + dict.radarCaption + '</p>'
         );
       }
 
@@ -4179,7 +4959,7 @@ var _hmt = _hmt || [];
         if (missIdx !== -1) {
           state.idx = missIdx;
           renderQuestion();
-          showToast('第 ' + (missIdx + 1) + ' 题尚未作答，已为你定位');
+          showToast(T().toastUnanswered(missIdx + 1));
           return;
         }
 
@@ -4203,13 +4983,14 @@ var _hmt = _hmt || [];
         }
       }
 
-      function renderResult(rec, fromHistory) {
+      function renderResult(rec, fromHistory, instant) {
         cancelCountUps();
         state.currentResult = rec;
+        const dict = T();
         const pcts = rec.pcts;
         const ranked = rec.ranked;
         const k1 = ranked[0], k2 = ranked[1], k3 = ranked[2];
-        const d1 = DIMS[k1], d2 = DIMS[k2], d3 = DIMS[k3];
+        const d1 = getDimText(k1), d2 = getDimText(k2), d3 = getDimText(k3);
         const themeColor = getDimColor(k1);
 
         $('#resBackHistWrap').hidden = !fromHistory;
@@ -4224,48 +5005,56 @@ var _hmt = _hmt || [];
           archiveMeta.textContent = 'REPORT NO. #' + formatArchiveId(rec.t) + ' · ' + formatArchiveDate(rec.t);
         }
 
-        /* 活人感总浓度（数字缓动计数 + 双极光谱标尺游标） */
-        $('#densityVerdict').textContent = getDensityVerdict(rec.humanPct);
+        /* 碳基纯度（数字缓动计数 + 双极光谱标尺游标） */
+        $('#densityVerdict').textContent = getDensityVerdictLoc(rec.humanPct);
         const bigNum = $('#densityBigNum');
         const humanTxt = $('#densityHumanTxt');
         const aiTxt = $('#densityAiTxt');
         const fill = $('#densityFill');
         const cursor = $('#densityCursor');
 
-        bigNum.textContent = '0';
-        humanTxt.textContent = '0% 真人';
-        aiTxt.textContent = '100% 伪人 / AI';
-        fill.style.width = '0%';
-        cursor.style.left = '0%';
+        if (instant) {
+          bigNum.textContent = String(rec.humanPct);
+          humanTxt.textContent = dict.humanSide(rec.humanPct);
+          aiTxt.textContent = dict.aiSide(rec.aiPct);
+          fill.style.width = rec.humanPct + '%';
+          cursor.style.left = rec.humanPct + '%';
+        } else {
+          bigNum.textContent = '0';
+          humanTxt.textContent = dict.humanSide(0);
+          aiTxt.textContent = dict.aiSide(100);
+          fill.style.width = '0%';
+          cursor.style.left = '0%';
 
-        requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            fill.style.width = rec.humanPct + '%';
-            cursor.style.left = rec.humanPct + '%';
+            requestAnimationFrame(() => {
+              fill.style.width = rec.humanPct + '%';
+              cursor.style.left = rec.humanPct + '%';
+            });
           });
-        });
 
-        animateValue(rec.humanPct, 720, (v) => {
-          bigNum.textContent = String(v);
-          humanTxt.textContent = v + '% 真人';
-          aiTxt.textContent = (100 - v) + '% 伪人 / AI';
-        });
+          animateValue(rec.humanPct, 720, (v) => {
+            bigNum.textContent = String(v);
+            humanTxt.textContent = dict.humanSide(v);
+            aiTxt.textContent = dict.aiSide(100 - v);
+          });
+        }
 
         /* 主人格 Hero（每个区块收敛至单个英文 kicker） */
         $('#resHero').innerHTML =
           '<div class="res-kicker">PRIMARY PERSONA · ' + d1.en + '</div>' +
           '<div class="res-hero-main">' +
             '<h2 class="res-hero-title">' + d1.name + '</h2>' +
-            '<span id="resHeroPctNum" class="res-hero-pct">0%</span>' +
+            '<span id="resHeroPctNum" class="res-hero-pct">' + (instant ? (pcts[k1] + '%') : '0%') + '</span>' +
           '</div>' +
           '<p class="res-hero-tag">' + d1.tag + '</p>' +
           '<div class="res-aux-list">' +
-            '<span class="res-aux-pill"><b>辅一</b>' + d2.name + ' <span class="mono-pct">' + pcts[k2] + '%</span></span>' +
-            '<span class="res-aux-pill"><b>辅二</b>' + d3.name + ' <span class="mono-pct">' + pcts[k3] + '%</span></span>' +
+            '<span class="res-aux-pill"><b>' + dict.aux1Short + '</b>' + d2.name + ' <span class="mono-pct">' + pcts[k2] + '%</span></span>' +
+            '<span class="res-aux-pill"><b>' + dict.aux2Short + '</b>' + d3.name + ' <span class="mono-pct">' + pcts[k3] + '%</span></span>' +
           '</div>';
 
         const heroPctEl = $('#resHeroPctNum');
-        if (heroPctEl) {
+        if (heroPctEl && !instant) {
           animateValue(pcts[k1], 680, (v) => {
             heroPctEl.textContent = v + '%';
           });
@@ -4278,15 +5067,15 @@ var _hmt = _hmt || [];
             '<div class="top-card-head">' +
               '<span class="dim-dot" data-dim-dot="' + k1 + '" style="' + dotStyle(getDimColor(k1)) + '"></span>' +
               '<span class="top-card-name">' + d1.name + '</span>' +
-              '<span class="top-card-role">主人格 · ' + pcts[k1] + '%</span>' +
+              '<span class="top-card-role">' + dict.role1 + ' · ' + pcts[k1] + '%</span>' +
             '</div>' +
             '<p>' + d1.desc + '</p>' +
           '</div>' +
           '<div class="aux-editorial-grid">' +
             [k2, k3].map((k, idx) => {
-              const d = DIMS[k];
+              const d = getDimText(k);
               const num = idx === 0 ? '02' : '03';
-              const role = idx === 0 ? '辅人格一' : '辅人格二';
+              const role = idx === 0 ? dict.role2 : dict.role3;
               return (
                 '<article class="aux-editorial-item">' +
                   '<div class="aux-editorial-top">' +
@@ -4308,7 +5097,7 @@ var _hmt = _hmt || [];
         radarWrap.innerHTML = buildRadarSvg(rec, themeColor);
 
         $('#resBars').innerHTML = ranked.map((k) => {
-          const d = DIMS[k];
+          const d = getDimText(k);
           return (
             '<div class="bar-row" data-dim="' + k + '" role="button" tabindex="0" aria-expanded="false">' +
               '<div class="bar-row-top">' +
@@ -4339,20 +5128,17 @@ var _hmt = _hmt || [];
         bindRadarLabelClicks(radarWrap);
 
         /* 03 综合解读（去卡片化引文排版） */
-        $('#resCombo').innerHTML =
-          '<p>在面对世界的日常切片里，你最常以「' + d1.name + '」的姿态应对外界，底层却暗藏着「' + d2.name + '」的余温。前者决定了别人眼中你的运行逻辑，后者决定了独处时你的真实频率。</p>' +
-          '<p>' + d1.tag + '；' + d2.tag + '。当这两种特质叠合在一起，你既能在必要时切回秩序与自保，也会在某个措手不及的瞬间，露出最藏不住的血肉破绽。</p>' +
-          '<p class="combo-summary">核心构成：' + d1.name + ' ' + pcts[k1] + '%　/　' + d2.name + ' ' + pcts[k2] + '%　/　' + d3.name + ' ' + pcts[k3] + '%</p>';
+        $('#resCombo').innerHTML = dict.comboHtml(d1, d2, d3, pcts, k1, k2, k3);
 
         /* 04 配对参考 */
-        const bestD = DIMS[rec.best.k];
-        const worstD = DIMS[rec.worst.k];
+        const bestD = getDimText(rec.best.k);
+        const worstD = getDimText(rec.worst.k);
         const bestPct = Math.round(rec.best.s * 100);
         const worstPct = Math.round(rec.worst.s * 100);
 
         $('#resPairs').innerHTML = [
-          { lab: 'BEST MATCH · 最适配', k: rec.best.k, d: bestD, pct: bestPct, s: rec.best.s },
-          { lab: 'HARD FRICTION · 最难磨合', k: rec.worst.k, d: worstD, pct: worstPct, s: rec.worst.s }
+          { lab: dict.pairBestLab, k: rec.best.k, d: bestD, pct: bestPct, s: rec.best.s },
+          { lab: dict.pairWorstLab, k: rec.worst.k, d: worstD, pct: worstPct, s: rec.worst.s }
         ].map((item) => (
           '<div class="pair-card">' +
             '<div class="pair-lab">' + item.lab + '</div>' +
@@ -4362,7 +5148,7 @@ var _hmt = _hmt || [];
               '<span class="pair-score">' + item.pct + '%</span>' +
             '</div>' +
             '<div class="bar-track"><div class="bar-fill" data-dim-bar="' + item.k + '" style="width:' + item.pct + '%;background:' + getDimColor(item.k) + '"></div></div>' +
-            '<p>' + getBandText(item.s) + '</p>' +
+            '<p>' + getBandTextLoc(item.s) + '</p>' +
           '</div>'
         )).join('');
 
@@ -4373,21 +5159,22 @@ var _hmt = _hmt || [];
          八、历史记录渲染
       ========================================================= */
       function renderHistory() {
+        const dict = T();
         const list = loadHistory();
-        $('#histCount').textContent = list.length + ' RECORDS';
+        $('#histCount').textContent = dict.recordsMeta(list.length);
         const box = $('#histList');
         if (!box) return;
 
         if (!list.length) {
-          box.innerHTML = '<div class="hist-empty">还没有过往记录。<br>完成一次测试后，报告会自动保存在这里。</div>';
+          box.innerHTML = '<div class="hist-empty">' + dict.histEmpty + '</div>';
           return;
         }
 
         box.innerHTML = list.map((rec, i) => {
           const topKey = rec.ranked[0];
-          const topD = DIMS[topKey] || DIMS.gpt;
+          const topD = getDimText(topKey) || getDimText('gpt');
           const k2 = rec.ranked[1];
-          const d2 = DIMS[k2] || DIMS.doubao;
+          const d2 = getDimText(k2) || getDimText('doubao');
           return (
             '<button type="button" class="hist-item interactive" data-idx="' + i + '">' +
               '<div class="hist-item-left">' +
@@ -4395,11 +5182,11 @@ var _hmt = _hmt || [];
                   '<span class="dim-dot" data-dim-dot="' + topKey + '" style="' + dotStyle(getDimColor(topKey)) + '"></span>' +
                   '<span class="hist-item-name">' + topD.name + ' ' + rec.pcts[topKey] + '%</span>' +
                 '</div>' +
-                '<span class="hist-item-meta">辅人格：' + d2.name + ' ' + rec.pcts[k2] + '%</span>' +
+                '<span class="hist-item-meta">' + dict.histAuxPrefix + d2.name + ' ' + rec.pcts[k2] + '%</span>' +
               '</div>' +
               '<div class="hist-item-right">' +
                 '<span class="hist-item-date">' + formatDate(rec.t) + '</span>' +
-                '<span class="hist-item-human">' + rec.humanPct + '% 真人</span>' +
+                '<span class="hist-item-human">' + dict.histHuman(rec.humanPct) + '</span>' +
               '</div>' +
             '</button>'
           );
@@ -4411,7 +5198,7 @@ var _hmt = _hmt || [];
             const curList = loadHistory();
             const rec = curList[idx];
             if (!rec) {
-              showToast('该条记录不存在');
+              showToast(T().toastMissingRec);
               return;
             }
             renderResult(rec, true);
@@ -4426,18 +5213,18 @@ var _hmt = _hmt || [];
       function copyResultText() {
         const rec = state.currentResult;
         if (!rec) return;
+        const dict = T();
         const [k1, k2, k3] = rec.ranked;
-        const text =
-          '【伪人测试 · 碳基纯度报告】\n' +
-          '碳基纯度：' + rec.humanPct + '% 真人 / ' + rec.aiPct + '% 伪人\n' +
-          '主人格：' + DIMS[k1].name + '（' + rec.pcts[k1] + '%）— ' + DIMS[k1].tag + '\n' +
-          '辅人格：' + DIMS[k2].name + ' ' + rec.pcts[k2] + '% ｜ ' + DIMS[k3].name + ' ' + rec.pcts[k3] + '%\n' +
-          '最适配：' + DIMS[rec.best.k].name + ' ' + Math.round(rec.best.s * 100) + '%\n' +
-          '最难磨合：' + DIMS[rec.worst.k].name + ' ' + Math.round(rec.worst.s * 100) + '%';
+        const text = dict.copySummary(
+          rec,
+          getDimText(k1), getDimText(k2), getDimText(k3),
+          getDimText(rec.best.k), getDimText(rec.worst.k),
+          k1, k2, k3
+        );
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text)
-            .then(() => showToast('已复制到剪贴板'))
+            .then(() => showToast(dict.toastCopied))
             .catch(() => fallbackCopy(text));
         } else {
           fallbackCopy(text);
@@ -4445,6 +5232,7 @@ var _hmt = _hmt || [];
       }
 
       function fallbackCopy(text) {
+        const dict = T();
         try {
           const ta = document.createElement('textarea');
           ta.value = text;
@@ -4454,9 +5242,9 @@ var _hmt = _hmt || [];
           ta.select();
           const ok = document.execCommand('copy');
           document.body.removeChild(ta);
-          showToast(ok ? '已复制到剪贴板' : '复制失败，请手动截图分享');
+          showToast(ok ? dict.toastCopied : dict.toastCopyFail);
         } catch (e) {
-          showToast('复制失败，请手动截图分享');
+          showToast(dict.toastCopyFail);
         }
       }
 
@@ -4915,9 +5703,13 @@ var _hmt = _hmt || [];
         const ctx = canvas.getContext('2d');
         ctx.scale(scale, scale);
 
+        const dict = T();
+        const enMode = isEn();
         const [k1, k2, k3] = rec.ranked;
-        const d1 = DIMS[k1], d2 = DIMS[k2], d3 = DIMS[k3];
-        const fontSong = '"Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif';
+        const d1 = getDimText(k1), d2 = getDimText(k2), d3 = getDimText(k3);
+        const fontSong = enMode
+          ? 'Georgia, "Cormorant Garamond", "Times New Roman", serif'
+          : '"Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif';
         const fontMono = '"IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace';
         const fontDisp = '"Cormorant Garamond", "Noto Serif SC", Georgia, serif';
         const archiveDate = formatArchiveDate(rec.t);
@@ -4965,8 +5757,8 @@ var _hmt = _hmt || [];
         /* 顶部标题 */
         ctx.textAlign = 'center';
         ctx.fillStyle = '#181817';
-        ctx.font = '500 30px ' + fontSong;
-        ctx.fillText('伪人测试 · 碳基纯度报告', W / 2, 114);
+        ctx.font = (enMode ? '500 28px ' : '500 30px ') + fontSong;
+        ctx.fillText(dict.posterTitle, W / 2, 114);
 
         ctx.fillStyle = '#6F6C66';
         ctx.font = '400 12px ' + fontMono;
@@ -4978,10 +5770,10 @@ var _hmt = _hmt || [];
         ctx.lineTo(W - 74, 166);
         ctx.stroke();
 
-        /* 活人感总浓度 + 双极光谱标尺 */
+        /* 碳基纯度 + 双极光谱标尺 */
         ctx.fillStyle = '#66635D';
-        ctx.font = '400 18px ' + fontSong;
-        ctx.fillText('碳基纯度', W / 2, 208);
+        ctx.font = (enMode ? '400 14px ' + fontMono : '400 18px ' + fontSong);
+        ctx.fillText(dict.posterPurity, W / 2, 208);
 
         ctx.fillStyle = d1.color;
         ctx.font = '300 72px ' + fontDisp;
@@ -5036,8 +5828,8 @@ var _hmt = _hmt || [];
 
         ctx.textAlign = 'center';
         ctx.fillStyle = '#181817';
-        ctx.font = '400 18px ' + fontMono;
-        ctx.fillText(rec.humanPct + '% 真人   /   ' + rec.aiPct + '% 伪人 AI', W / 2, 376);
+        ctx.font = (enMode ? '400 16px ' : '400 18px ') + fontMono;
+        ctx.fillText(dict.posterRatio(rec.humanPct, rec.aiPct), W / 2, 376);
 
         ctx.strokeStyle = '#DEDAD2';
         ctx.beginPath();
@@ -5049,29 +5841,39 @@ var _hmt = _hmt || [];
         ctx.textAlign = 'center';
         ctx.fillStyle = '#6F6C66';
         ctx.font = '400 13px ' + fontMono;
-        ctx.fillText('PRIMARY PERSONA · 主人格', W / 2, 448);
+        ctx.fillText(dict.posterPrimaryKicker, W / 2, 448);
 
         const mainTitle = d1.name + '  ' + rec.pcts[k1] + '%';
-        let titleSize = 44;
+        let titleSize = enMode ? 38 : 44;
         ctx.font = '600 ' + titleSize + 'px ' + fontSong;
-        while (ctx.measureText(mainTitle).width > W - 130 && titleSize > 28) {
+        while (ctx.measureText(mainTitle).width > W - 130 && titleSize > 24) {
           titleSize -= 2;
           ctx.font = '600 ' + titleSize + 'px ' + fontSong;
         }
         ctx.fillStyle = '#181817';
         ctx.fillText(mainTitle, W / 2, 508);
 
+        let tagSize = enMode ? 18 : 20;
+        ctx.font = '400 ' + tagSize + 'px ' + fontSong;
+        while (ctx.measureText(d1.tag).width > W - 130 && tagSize > 14) {
+          tagSize -= 1;
+          ctx.font = '400 ' + tagSize + 'px ' + fontSong;
+        }
         ctx.fillStyle = '#66635D';
-        ctx.font = '400 20px ' + fontSong;
         ctx.fillText(d1.tag, W / 2, 550);
 
-        /* 辅人格双行白底胶囊 */
+        /* 辅人格双行白底胶囊（自适应宽度防溢出） */
         const pills = [
-          '辅一 · ' + d2.name + '  ' + rec.pcts[k2] + '%',
-          '辅二 · ' + d3.name + '  ' + rec.pcts[k3] + '%'
+          dict.posterAux1(d2.name, rec.pcts[k2]),
+          dict.posterAux2(d3.name, rec.pcts[k3])
         ];
-        ctx.font = '400 18px ' + fontSong;
         pills.forEach((txt, idx) => {
+          let pillFont = enMode ? 16 : 18;
+          ctx.font = '400 ' + pillFont + 'px ' + fontSong;
+          while (ctx.measureText(txt).width > W - 180 && pillFont > 13) {
+            pillFont -= 1;
+            ctx.font = '400 ' + pillFont + 'px ' + fontSong;
+          }
           const tw = ctx.measureText(txt).width + 48;
           const py = 580 + idx * 46;
           drawRoundedRect(ctx, W / 2 - tw / 2, py, tw, 36, 18);
@@ -5081,7 +5883,7 @@ var _hmt = _hmt || [];
           ctx.lineWidth = 1;
           ctx.stroke();
           ctx.fillStyle = '#484744';
-          ctx.fillText(txt, W / 2, py + 24);
+          ctx.fillText(txt, W / 2, py + 23);
         });
 
         ctx.strokeStyle = '#DEDAD2';
@@ -5094,10 +5896,10 @@ var _hmt = _hmt || [];
         ctx.textAlign = 'center';
         ctx.fillStyle = '#181817';
         ctx.font = '500 20px ' + fontSong;
-        ctx.fillText('核心维度占比', W / 2, 742);
+        ctx.fillText(dict.posterTop5, W / 2, 742);
 
         rec.ranked.slice(0, 5).forEach((k, i) => {
-          const d = DIMS[k];
+          const d = getDimText(k);
           const pct = rec.pcts[k];
           const y = 792 + i * 58;
           ctx.textAlign = 'left';
@@ -5127,16 +5929,16 @@ var _hmt = _hmt || [];
         ctx.stroke();
 
         /* 配对参考双白底卡片 */
-        const bestD = DIMS[rec.best.k];
-        const worstD = DIMS[rec.worst.k];
+        const bestD = getDimText(rec.best.k);
+        const worstD = getDimText(rec.worst.k);
         const cardGap = 18;
         const cardW = (barW - cardGap) / 2;
         const cardY = 1114;
         const cardH = 128;
 
         const pairCards = [
-          { x: barX, lab: 'BEST MATCH · 最适配', d: bestD, pct: Math.round(rec.best.s * 100) },
-          { x: barX + cardW + cardGap, lab: 'HARD FRICTION · 最难磨合', d: worstD, pct: Math.round(rec.worst.s * 100) }
+          { x: barX, lab: dict.pairBestLab, d: bestD, pct: Math.round(rec.best.s * 100) },
+          { x: barX + cardW + cardGap, lab: dict.pairWorstLab, d: worstD, pct: Math.round(rec.worst.s * 100) }
         ];
 
         pairCards.forEach((c) => {
@@ -5162,9 +5964,9 @@ var _hmt = _hmt || [];
           ctx.fillStyle = c.d.color;
           ctx.fill();
 
-          let pSize = 19;
+          let pSize = enMode ? 17 : 19;
           ctx.font = '600 ' + pSize + 'px ' + fontSong;
-          while (ctx.measureText(c.d.name).width > cardW - 102 && pSize > 14) {
+          while (ctx.measureText(c.d.name).width > cardW - 102 && pSize > 12) {
             pSize -= 1;
             ctx.font = '600 ' + pSize + 'px ' + fontSong;
           }
@@ -5200,19 +6002,24 @@ var _hmt = _hmt || [];
         ctx.textAlign = 'left';
         ctx.fillStyle = '#6F6C66';
         ctx.font = '400 11.5px ' + fontMono;
-        ctx.fillText('SCAN TO TEST · 微信扫一扫', barX, 1334);
+        ctx.fillText(dict.posterScanKicker, barX, 1334);
 
         ctx.fillStyle = '#181817';
-        ctx.font = '500 20px ' + fontSong;
-        ctx.fillText('长按或扫码，测测你的碳基纯度', barX, 1370);
+        let scanTitleSize = enMode ? 18 : 20;
+        ctx.font = '500 ' + scanTitleSize + 'px ' + fontSong;
+        while (ctx.measureText(dict.posterScanTitle).width > barW - qrCardSize - 24 && scanTitleSize > 14) {
+          scanTitleSize -= 1;
+          ctx.font = '500 ' + scanTitleSize + 'px ' + fontSong;
+        }
+        ctx.fillText(dict.posterScanTitle, barX, 1370);
 
         ctx.fillStyle = '#66635D';
         ctx.font = '400 14px ' + fontSong;
-        ctx.fillText('25 道题目 · 12 维人格光谱', barX, 1402);
+        ctx.fillText(dict.posterScanSub, barX, 1402);
 
         ctx.fillStyle = '#6F6C66';
         ctx.font = '400 12px ' + fontSong;
-        ctx.fillText('伪人测试 · 仅供娱乐 · © 2026 高粱米', barX, 1432);
+        ctx.fillText(dict.posterScanFoot, barX, 1432);
 
         /* 右侧纯白 G2 圆角二维码框 */
         drawRoundedRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 16);
@@ -5233,7 +6040,7 @@ var _hmt = _hmt || [];
         try {
           const a = document.createElement('a');
           a.href = dataUrl;
-          a.download = '伪人测试报告.png';
+          a.download = T().posterFilename;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
@@ -5305,6 +6112,10 @@ var _hmt = _hmt || [];
           btn.addEventListener('click', toggleTheme);
         });
 
+        document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
+          btn.addEventListener('click', toggleLang);
+        });
+
         /* 若用户未手动锁死主题，则随系统明暗切换自动联动 */
         if (window.matchMedia) {
           const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -5339,7 +6150,7 @@ var _hmt = _hmt || [];
         bindSafe('#nextBtn', 'click', () => {
           cancelPendingAdvance();
           if (state.answers[state.idx] === null) {
-            showToast('请先选择一个更贴近你的选项');
+            showToast(T().toastPickFirst);
             return;
           }
           if (state.idx < QS.length - 1) {
@@ -5366,7 +6177,7 @@ var _hmt = _hmt || [];
         bindSafe('#histRetestBtn', 'click', startQuiz);
         bindSafe('#clearHistBtn', 'click', () => {
           if (!loadHistory().length) {
-            showToast('当前没有可清空的记录');
+            showToast(T().toastNoClear);
             return;
           }
           setModalOpen('#confirmModal', true);
@@ -5378,7 +6189,7 @@ var _hmt = _hmt || [];
           setModalOpen('#confirmModal', false);
           renderHistory();
           refreshIntroHistoryEntry();
-          showToast('过往记录已清空');
+          showToast(T().toastCleared);
         });
 
         bindSafe('#dimModalClose', 'click', () => setModalOpen('#dimModal', false));
@@ -5386,7 +6197,7 @@ var _hmt = _hmt || [];
         bindSafe('#posterDownloadAgainBtn', 'click', () => {
           if (state.posterDataUrl) {
             triggerDownloadPoster(state.posterDataUrl);
-            showToast('已发起高清 PNG 下载');
+            showToast(T().toastDownloading);
           }
         });
 
@@ -5672,6 +6483,8 @@ var _hmt = _hmt || [];
       }
 
       /* 启动初始化 */
+      document.documentElement.setAttribute('data-lang', detectInitialLang());
+      applyStaticI18n();
       buildStageList();
       buildQuizTicks();
       setupQrFallbacks();
