@@ -684,6 +684,40 @@ var _hmt = _hmt || [];
       animation: heroBtnFade 0.9s var(--ease-out) 0.34s both;
     }
 
+    .hero-resume-wrap {
+      margin-top: 14px;
+      animation: heroBtnFade 0.9s var(--ease-out) 0.38s both;
+    }
+
+    .hero-resume-wrap[hidden] {
+      display: none;
+    }
+
+    .hero-resume-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-card);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: var(--fs-caption);
+      letter-spacing: 0.08em;
+    }
+
+    .hero-resume-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      background-color: var(--bg-card-hover);
+    }
+
+    html[data-lang="en"] .hero-resume-btn {
+      letter-spacing: 0.04em;
+    }
+
     .hero-start-btn .btn-ink-fill {
       position: absolute;
       inset: 0;
@@ -2824,6 +2858,7 @@ var _hmt = _hmt || [];
       .hero-guide-line,
       .hero-btn-shell,
       .hero-start-note,
+      .hero-resume-wrap,
       .hero-down-svg,
       .q-stage,
       .opt-btn,
@@ -2909,6 +2944,9 @@ var _hmt = _hmt || [];
           </button>
         </div>
         <p class="hero-start-note" data-i18n="heroStartNote">25 道题目 · 约 2 分钟</p>
+        <div id="heroResumeWrap" class="hero-resume-wrap" hidden>
+          <button id="heroResumeBtn" type="button" class="hero-resume-btn interactive"></button>
+        </div>
       </div>
 
       <button id="scrollDownBtn" type="button" class="hero-down-btn" data-i18n-aria="scrollDownAria" aria-label="向下查看十二维度介绍">
@@ -3733,6 +3771,7 @@ var _hmt = _hmt || [];
           langSwitchLabel: 'EN',
           langSwitchAria: 'Switch to English',
           introHistBtn: (n) => '查看过往结果（' + n + ' 次）',
+          resumeBtn: (cur, total) => '继续上次测试（第 ' + cur + '/' + total + ' 题）',
           humanSide: (v) => v + '% 真人',
           aiSide: (v) => v + '% 伪人 / AI',
           aux1Short: '辅一',
@@ -3833,6 +3872,7 @@ var _hmt = _hmt || [];
           langSwitchLabel: '中文',
           langSwitchAria: '切换至中文',
           introHistBtn: (n) => 'View Past Results (' + n + ')',
+          resumeBtn: (cur, total) => 'Resume (Q ' + cur + '/' + total + ')',
           humanSide: (v) => v + '% Human',
           aiSide: (v) => v + '% Synthetic / AI',
           aux1Short: '2nd',
@@ -4243,6 +4283,7 @@ var _hmt = _hmt || [];
         syncDynamicThemeColors();
         buildStageList();
         refreshIntroHistoryEntry();
+        refreshResumeEntry();
 
         if ($('#screen-quiz').classList.contains('on')) {
           renderQuestion();
@@ -4469,6 +4510,56 @@ var _hmt = _hmt || [];
         } catch (e) {}
       }
 
+      const DRAFT_KEY = 'weiren_quiz_draft_v1';
+      let memDraft = null;
+
+      function normalizeDraft(raw) {
+        if (!raw || !Array.isArray(raw.answers) || raw.answers.length !== QS.length) return null;
+        const answers = raw.answers.map((v, i) => {
+          if (v === null || v === undefined) return null;
+          return Number.isInteger(v) && v >= 0 && v < QS[i].opts.length ? v : null;
+        });
+        if (!answers.some((a) => a !== null)) return null;
+        const firstEmpty = answers.indexOf(null);
+        const fallbackIdx = firstEmpty === -1 ? QS.length - 1 : firstEmpty;
+        const idx = Number.isInteger(raw.idx)
+          ? Math.max(0, Math.min(QS.length - 1, raw.idx))
+          : fallbackIdx;
+        return { idx: idx, answers: answers, t: Number(raw.t) || Date.now() };
+      }
+
+      function loadDraft() {
+        try {
+          const raw = window.localStorage.getItem(DRAFT_KEY);
+          if (!raw) return normalizeDraft(memDraft);
+          const parsed = normalizeDraft(JSON.parse(raw));
+          if (parsed) {
+            memDraft = parsed;
+            return parsed;
+          }
+          return null;
+        } catch (e) {
+          return normalizeDraft(memDraft);
+        }
+      }
+
+      function saveDraft(overrideIdx) {
+        const idx = typeof overrideIdx === 'number' ? overrideIdx : state.idx;
+        const draft = normalizeDraft({ idx: idx, answers: state.answers, t: Date.now() });
+        if (!draft) return;
+        memDraft = draft;
+        try {
+          window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        } catch (e) {}
+      }
+
+      function clearDraft() {
+        memDraft = null;
+        try {
+          window.localStorage.removeItem(DRAFT_KEY);
+        } catch (e) {}
+      }
+
       /* 离线二维码 SVG 占位（先自动兼容 .png/.jpg，都不存在再显示占位框） */
       function buildQrFallbackSvg(label, filename) {
         const svg =
@@ -4690,6 +4781,19 @@ var _hmt = _hmt || [];
         }
       }
 
+      function refreshResumeEntry() {
+        const wrap = $('#heroResumeWrap');
+        const btn = $('#heroResumeBtn');
+        if (!wrap || !btn) return;
+        const draft = loadDraft();
+        if (!draft) {
+          wrap.hidden = true;
+          return;
+        }
+        btn.textContent = T().resumeBtn(draft.idx + 1, QS.length);
+        wrap.hidden = false;
+      }
+
       /* =========================================================
          六、答题流程与静默计时
       ========================================================= */
@@ -4699,9 +4803,28 @@ var _hmt = _hmt || [];
         cancelPendingAdvance();
         closeAllRewardPanels();
         setModalOpen('#speedBadgeModal', false);
+        clearDraft();
+        refreshResumeEntry();
         state.idx = 0;
         state.answers = new Array(QS.length).fill(null);
         state.quizStartTime = Date.now();
+        renderQuestion();
+        showScreen('screen-quiz');
+      }
+
+      function resumeQuiz() {
+        const draft = loadDraft();
+        if (!draft) {
+          refreshResumeEntry();
+          startQuiz();
+          return;
+        }
+        cancelPendingAdvance();
+        closeAllRewardPanels();
+        setModalOpen('#speedBadgeModal', false);
+        state.idx = draft.idx;
+        state.answers = draft.answers.slice();
+        state.quizStartTime = 0; /* 恢复场次不触发 25 秒答题小王者彩蛋 */
         renderQuestion();
         showScreen('screen-quiz');
       }
@@ -4772,6 +4895,7 @@ var _hmt = _hmt || [];
         });
         $('#nextBtn').disabled = false;
         updateQuizProgress();
+        saveDraft(!wasAnswered && state.idx < QS.length - 1 ? state.idx + 1 : state.idx);
 
         /* 回改已有答案的题目时不自动跳题，方便核对后手动点下一题 */
         if (wasAnswered) return;
@@ -4967,6 +5091,7 @@ var _hmt = _hmt || [];
         const missIdx = state.answers.indexOf(null);
         if (missIdx !== -1) {
           state.idx = missIdx;
+          saveDraft();
           renderQuestion();
           showToast(T().toastUnanswered(missIdx + 1));
           return;
@@ -4978,7 +5103,9 @@ var _hmt = _hmt || [];
         const rec = computeResult();
         state.currentResult = rec;
         saveHistory(rec);
+        clearDraft();
         refreshIntroHistoryEntry();
+        refreshResumeEntry();
         renderResult(rec, false);
         showScreen('screen-result');
 
@@ -6103,6 +6230,7 @@ var _hmt = _hmt || [];
         cancelPendingAdvance();
         closeAllRewardPanels();
         refreshIntroHistoryEntry();
+        refreshResumeEntry();
         showScreen('screen-intro');
       }
 
@@ -6113,6 +6241,7 @@ var _hmt = _hmt || [];
 
       function initEvents() {
         bindSafe('#heroStartBtn', 'click', startQuiz);
+        bindSafe('#heroResumeBtn', 'click', resumeQuiz);
         bindSafe('#footerStartBtn', 'click', startQuiz);
         bindSafe('#scrollDownBtn', 'click', () => {
           const anchor = $('#dimsAnchor');
@@ -6154,6 +6283,7 @@ var _hmt = _hmt || [];
           cancelPendingAdvance();
           if (state.idx > 0) {
             state.idx--;
+            saveDraft();
             renderQuestion();
           }
         });
@@ -6166,6 +6296,7 @@ var _hmt = _hmt || [];
           }
           if (state.idx < QS.length - 1) {
             state.idx++;
+            saveDraft();
             renderQuestion();
           } else {
             submitQuiz();
@@ -6503,6 +6634,7 @@ var _hmt = _hmt || [];
       initEvents();
       syncDynamicThemeColors();
       refreshIntroHistoryEntry();
+      refreshResumeEntry();
       initAppleSquircleEngine();
     })();
   </script>
